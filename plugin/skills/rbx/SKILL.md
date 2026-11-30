@@ -1,6 +1,6 @@
 ---
 name: rbx
-description: Router for roblox-ts game work in rstack. Picks the new-game, feature or bug-fix playbook and runs it.
+description: Runs rstack playbooks (new game, feature, bug fix) for roblox-ts games.
 disable-model-invocation: true
 argument-hint: "[new-game | feature | bug-fix] <what>"
 ---

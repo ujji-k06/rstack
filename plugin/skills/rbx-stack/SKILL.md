@@ -1,0 +1,127 @@
+---
+name: rbx-stack
+description: Conventions for roblox-ts game code (Reflex, React and rem, Remo, ProfileStore, Jest). Use when writing or reviewing it.
+---
+
+## Stack
+- The pin is the game's `package-lock.json`. Runtime dependencies in `package.json` are exact versions: keep them exact, and check drift with `npm outdated`.
+- Build and lint: roblox-ts ^3.0.0, typescript ^5.9.3, eslint ^10.16.0 (flat config), eslint-plugin-roblox-ts ^1.5.0, eslint-plugin-jest 29.17.2, prettier ^3.10.1. Rojo 7.7.1 comes from the global rokit, not the game.
+- UI: @rbxts/react and @rbxts/react-roblox 17.3.13-ts.1, @rbxts-ui/rem 2.4.2, layout 8.0.0 and primitives 2.7.0 (exact peers theme 2.3.1 and utils 2.4.1), @rbxts/ripple 0.10.2, @rbxts/react-ripple 3.0.1.
+- State: @rbxts/reflex 4.3.1, @rbxts/react-reflex 0.3.7, @rbxts/pretty-react-hooks 0.7.0.
+- Net: @rbxts/remo 1.5.3 with @rbxts/t 3.2.1. Data: @rbxts/profile-store 1.0.3. Tests: @rbxts/jest and @rbxts/jest-globals 3.16.0-ts.2. Also @rbxts/services 1.6.0, @rbxts/set-timeout 1.1.2.
+- `.claude/verify` runs on Stop: `npx rbxtsc`, `npx eslint src`, `rojo-doctor check --all` and the ship check. Any failure blocks done.
+- No DI framework (plain factories). No @rbxts-ui/components: it is built on the ripple 0.9 API.
+- Reflex, not Charm, until June 2027. Features touch the store only through exported selectors and actions, so a swap stays inside the store files.
+
+## Layout and boundaries
+- Realm-first: `src/shared`, `src/server`, `src/client`, each with `features/<name>/`. Rojo maps `out/server` to ServerScriptService.TS, `out/shared` to ReplicatedStorage.TS, `out/client` to StarterPlayerScripts.TS (`default.project.json`).
+- Plumbing: `src/shared/store/index.ts` (`slices`, `SharedState`), `src/shared/remotes.ts`, `src/shared/save.ts`, `src/server/store.ts`, `src/server/data/index.ts`, `src/client/store.ts`, `src/client/ui/index.ts`, `src/client/app.tsx`.
+- `src/server/main.server.ts` and `src/client/main.client.tsx` are the composition roots: the only files that build dependencies (store, remotes, profile store, clock) and wire features to remotes and to each other.
+- Stores are factories (`createServerStore`, `createClientStore`) returning a fresh combined producer per call, never a module-level singleton. `createAppRemotes()` runs once per realm, in the root.
+- ESLint `no-restricted-imports` on `src/*/features/**` (`eslint.config.mjs`) bans:
+  - `../*`: "Leave a feature through an absolute path to another feature's index."
+  - `*/features/*/*`: "Import the feature's index, not its internals."
+  - So use `./x` inside a feature and `shared/features/currency` from outside, never a file under it.
+- roblox-ts `noServerImport` fails the build when shared or client code imports a server file ("Cannot import a server file from a shared or client location!"). Code both realms need goes in `src/shared`.
+- Only `src/client/ui/index.ts` imports `@rbxts-ui/*`. Everything else imports `client/ui`, so a kit swap touches one file.
+
+## Feature anatomy
+Copy `currency`, the reference feature.
+- `src/shared/features/<name>/index.ts`: state interface, `createProducer` slice, selector factories.
+- `src/server/features/<name>/index.ts`: `createX(deps: XDeps)` with a readonly deps interface (`store`, `clock`, random, configs). It returns its API (`collect`, `forget`) and exports tuning constants for the spec (`COLLECT_AMOUNT`, `COLLECT_COOLDOWN`). A factory that connects signals exposes `start()` returning a cleanup, as `createPlayerData` does (`src/server/data/index.ts`).
+- `src/server/features/<name>/<name>.spec.ts`: the feature's one spec file.
+- `src/client/features/<name>/index.tsx`: components that take ids and callbacks as props.
+- Mark a deliberate shortcut with a `// ponytail:` comment that says when to revisit it (`src/server/features/currency/index.ts`).
+
+Adding feature `<name>`:
+1. Create the three feature folders above.
+2. `src/shared/store/index.ts`: add the slice to `slices`. Both stores and the broadcaster read this map.
+3. Persisted fields: add them to `PlayerSave` and `DEFAULT_SAVE` in `src/shared/save.ts`, and to `selectPlayerSave` in `src/server/data/index.ts`.
+4. `src/shared/remotes.ts`: a `namespace` holding the feature's intent remotes.
+5. `src/server/main.server.ts`: build it with its deps, connect its remotes, call its per-player cleanup on `PlayerRemoving`.
+6. `src/client/app.tsx`: mount it in a `Layer`. `src/client/main.client.tsx`: pass remote calls down as props.
+7. `GAME.md`: one line under Features.
+
+## State (Reflex)
+- Terse, normalised state keyed by the userId string (`tostring(player.UserId)`): `{ readonly [userId: string]: T | undefined }`. A missing entry means the data has not loaded: server code refuses to act and the UI shows a placeholder (`currency` in all three realms).
+- Reducers are pure: spread into a new object, and return `state` itself for a no-op (`addCoins`).
+- `combineProducers` runs every slice's action of the same name, so `loadPlayerSave(userId, save)` and `unloadPlayer(userId)` are shared lifecycle actions. Every per-player slice implements both.
+- Keep userId the first argument of every per-player action; the privacy filter relies on it.
+- Selectors are factories: `selectCoins = (userId) => (state: SharedState) => state.currency.coins[userId]`. Server code reads `store.getState(selectCoins(id))`; components call `useSelectorCreator(selectCoins, id)`, which memoises per argument list.
+- A selector that builds a table goes through `createSelector` (`selectPlayerSave`). Subscribers compare by reference, so an unmemoised one fires on every change, and Reflex warns in Studio that it "returns conflicting values for the same input".
+- Listeners run on the next Heartbeat (`Heartbeat:Once` in Reflex's `createProducer`). `getState` is always current; call `store.flush()` when a subscriber's effect must have happened now.
+- Only shared slices sync. Client-only slices (open menu, settings) go in `src/client/store.ts`.
+- Server (`main.server.ts`): `createBroadcaster({ producers: slices, dispatch, hydrate })`, `remotes.store.start.connect((player) => broadcaster.start(player))`, `store.applyMiddleware(broadcaster.middleware)`.
+- Client (`main.client.tsx`): `createBroadcastReceiver({ start })`, wired to `remotes.store.dispatch` and `hydrate`, then `store.applyMiddleware(receiver.middleware)`.
+- Empty-batch guard (reflex#31): when `beforeDispatch` drops every action for a player, the broadcaster still flushes an empty list to them. `dispatch` fires the remote only when `actions.size() > 0`.
+- Privacy filter: the template sends every slice to every player. Once a slice holds data other players must not see, add `beforeDispatch` (return `undefined` when `action.arguments[0]` is another player's userId) and `beforeHydrate` (return a copy without other players' entries; never mutate the state it receives). Export the filter from server code and spec it.
+
+## Net (Remo)
+- Remotes carry intents, never values: `collect: remote<Server>()`, and the server decides the amount (`src/shared/remotes.ts`). No `setCoins`.
+- Each argument gets a `t` validator, in order: `remote<Server, [slot: number]>(t.numberConstrained(1, 8))`. A failed check throws before the listener runs.
+- Every client-to-server remote gets `.middleware(throttleMiddleware(seconds))`. Calls inside the window are dropped per sender. Game rules such as cooldowns still live in the server feature, on the injected clock.
+- Async trap: on a `.returns(...)` remote, `throttleMiddleware` answers any call inside the window with that sender's previous result, whatever the arguments. Do not throttle an async remote whose answer depends on its arguments; rate-limit inside the handler.
+- Remote instances are named with dots (`currency.collect`) in Remo's container. Find them with `FindFirstChild("currency.collect")`.
+- Only the roots touch remotes. Server: `remotes.currency.collect.connect((player) => currency.collect(tostring(player.UserId)))`. Client: `onCollect={() => remotes.currency.collect.fire()}`.
+
+## Data (ProfileStore)
+- `createPlayerData({ store, profiles })` (`src/server/data/index.ts`) is the only code that touches profiles. `main.server.ts` passes `profiles.Mock` when `RunService.IsStudio()`; Mock data lives in a fake DataStore that is forgotten at shutdown.
+- On join: `StartSessionAsync` (cancelled if the player leaves), `AddUserId`, `Reconcile()`, `store.loadPlayerSave(userId, profile.Data)`, then a subscription to `selectPlayerSave(userId)` that assigns `profile.Data = save`.
+- The store is the source of truth and replaces `profile.Data` whole whenever the save selector changes. Never write `profile.Data` anywhere else: anything persisted, a purchase log included, is slice state that `selectPlayerSave` returns.
+- `Reconcile()` only fills missing keys from `DEFAULT_SAVE`. A rename or type change needs a migration, and a migration gets a spec.
+- A failed load kicks ("Your data failed to load"). `OnSessionEnd` unsubscribes, dispatches `unloadPlayer` and kicks ("opened on another server"). `PlayerRemoving` calls `EndSession`.
+- ProcessReceipt (not in the template yet): set it once, from `main.server.ts`, through an API that `createPlayerData` exposes.
+  1. No active profile: return `NotProcessedYet`.
+  2. If the purchase log in the store lacks `PurchaseId`, dispatch one action that grants the product and records the id.
+  3. `store.flush()` so the subscription copies the save into `profile.Data`, then `profile.Save()`.
+  4. Wait on `OnAfterSave` until `profile.LastSavedData` holds the id, then return `PurchaseGranted`. If the session ends first, return `NotProcessedYet`.
+
+## UI
+- One root: `createRoot(new Instance("Folder"))` renders `createPortal(<StrictMode><ReflexProvider><RemProvider><App />…, PlayerGui)` (`src/client/main.client.tsx`). No other `createRoot`.
+- `App` (`src/client/app.tsx`) holds one `Layer` per surface: HUD at `displayOrder={1}`; menus, modals and toasts each get a Layer with a higher displayOrder. A Layer is a ScreenGui with ResetOnSpawn false and IgnoreGuiInset true.
+- `<RemProvider minimumRem={8} maximumRem={math.huge}>`. The defaults (6 and 14) cap rem at 14 on every screen, and at 6 the Collect button measured 48x18 px on phones.
+- Size everything with `const rem = useRem()`: `rem(2)` is two rem in pixels. Wrap every tappable width and height in `touch()`, which floors at 44 px: `touch(rem(3))`.
+- `HStack` and `VStack` `spacing` and `padding` are raw pixels: pass `rem(0.5)`, never `0.5`.
+- Colours and the font come from `theme`, motion from `springs` (`gentle`, `responsive`, `bubbly`), both in `src/client/ui/index.ts`. With `GuiService.ReducedMotionEnabled` on, every preset is a fast spring with no overshoot. Add presets there, not in components.
+- Animate through bindings: `const [scale, scaleSpring] = useSpring(1, springs.bubbly)`, `<uiscale Scale={scale} />`, then `scaleSpring.impulse()` or `setGoal()` in an effect. Per-frame values never pass through React state.
+- Components are pure: data in through one narrow selector (`useSelectorCreator(selectCoins, userId)`), actions out through callback props. They import no remotes and build no store.
+- Primitives (`Text`, `Frame`) take camelCase props and `name`; host elements (`textbutton`, `uicorner`) take Roblox PascalCase props, `Event={{ Activated }}` and `key`. Both set the instance Name that playtest asserts look up (`PlayerGui.HUD.Coins.Collect`).
+
+## Tests
+- Policy: the five Testing policy lines in the game's `CLAUDE.md`. Follow them; they are not repeated here.
+- Specs sit next to their server feature as `<name>.spec.ts`. `src/server/jest.config.ts` matches `**/*.spec` and the runner searches only ServerScriptService.TS, so a spec under `src/shared` or `src/client` never runs.
+- Shape (`currency.spec.ts`): import from `@rbxts/jest-globals`; in `beforeEach` build `createServerStore()` and the feature with a fake clock (`let now = 0`, `clock: () => now`), and load a player with `store.loadPlayerSave("1", …)`; call the public API imported from `"."`; assert through selectors.
+- Call `store.flush()` before asserting on anything a subscription does.
+- `src/server/jest.setup.ts` exists because Jest loads a fresh roblox-ts RuntimeLib per spec file, and each copy refuses modules another copy registered in `_G` ("Invalid module access! multiple TS runtimes"). It clears Instance keys from `_G` before each file, through `setupFiles` in `jest.config.ts`. It must end `export = undefined`: Jest needs exactly one return value, and `export {}` returns none.
+- Studio caches `jest.config` (native require) for the session; rbx-verify's runner swaps in a clone each run so config edits apply.
+- `default.project.json` ignores `**/*.spec.luau`, `**/jest.*.luau` and the Jest packages; `npm run serve` writes `test.project.json` without those ignores. The ship check in `.claude/verify` fails if a spec or Jest name reaches the shipped sourcemap.
+- Run specs with the rbx-verify skill. `npm run test:studio` compiles and writes the build stamp; only a stamp-matched `pass: true` counts. Jest runs in the Edit datamodel, with no Play.
+
+## Traps
+Each line names what catches it.
+- Deep import into a feature, or `../` out of one. Lint: `no-restricted-imports`.
+- Shared or client code importing server code. Compile: `noServerImport`.
+- Package from a new npm scope. Compile: `noRojoData`. Map the scope in `default.project.json` and add it to `typeRoots`.
+- Test-only package shipping in the place. The ship check, for names matching spec or jest only; add others to `globIgnorePaths`.
+- `useSpring` from pretty-react-hooks (removed in 0.7.0), or ripple 0.9 calls such as `to` and `set`. Compile.
+- @rbxts-ui/components installed. Nothing: its `*` peer range hides the ripple clash, so remember it.
+- `@rbxts-ui` imported outside `client/ui`. Nothing: remember it.
+- RemProvider without `minimumRem` and `maximumRem`, or a tap target under 44 px. rbx-verify device screenshots.
+- Stack `spacing` or `padding` passed in rem units. rbx-verify device screenshots.
+- Empty broadcast batch (reflex#31). Nothing: keep the `size() > 0` guard.
+- Per-player data reaching other clients. The privacy filter spec.
+- Unmemoised table selector. Reflex's Studio warning.
+- Asserting on a subscription without `store.flush()`. The spec fails.
+- Remote that sends a value instead of an intent, or has no validator. Nothing: Remo's validators are optional, so remember it.
+- Throttled async remote whose result depends on its arguments. Nothing: remember it.
+- Remote looked up by a dotted path. Nothing: use `FindFirstChild`.
+- Writing `profile.Data` directly. Nothing: remember it; the next save change overwrites it.
+- Save field missing from `DEFAULT_SAVE` or `selectPlayerSave`. Compile: the `PlayerSave` type.
+- Double grant of a purchase. The purchase idempotency spec.
+- `PurchaseGranted` returned before the save lands. Nothing: follow the four steps.
+- Per-player server memory (cooldown maps) kept after leave. Nothing: call the feature's cleanup on `PlayerRemoving`.
+- Module-level store or remotes. Nothing: remember it.
+- Spec outside `src/server`. Nothing: it silently never runs.
+- Mocks, skips, focused or todo tests, snapshots, assertion-free or conditional expects. Lint, and `noInlineConfig` blocks disable comments in specs.
+- Stale Studio code passing. rbx-verify's build stamp.
+- `jest.setup.ts` without `export = undefined`. rbx-verify: the run fails.

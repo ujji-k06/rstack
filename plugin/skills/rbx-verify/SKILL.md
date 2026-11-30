@@ -1,6 +1,6 @@
 ---
 name: rbx-verify
-description: Proves a roblox-ts change in Roblox Studio through Studio MCP. Launch, Doctor, Evidence (Jest), Drive (playtest) and Cleanup.
+description: Proves an rstack change in Studio (Jest run, playtest).
 disable-model-invocation: true
 ---
 
