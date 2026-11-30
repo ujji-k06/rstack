@@ -1,0 +1,46 @@
+{
+  "name": "game",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "rbxtsc",
+    "serve": "node scripts/test-project.mjs && rojo serve test.project.json",
+    "test:studio": "rbxtsc && node -e \"require('fs').writeFileSync('out/shared/stamp.txt', String(Date.now()))\""
+  },
+  "type": "commonjs",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@rbxts/compiler-types": "^3.0.0-types.0",
+    "@rbxts/jest": "3.16.0-ts.2",
+    "@rbxts/jest-globals": "3.16.0-ts.2",
+    "@rbxts/types": "^1.0.963",
+    "@typescript-eslint/eslint-plugin": "^8.74.0",
+    "@typescript-eslint/parser": "^8.74.0",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-jest": "29.17.2",
+    "eslint-plugin-prettier": "^5.5.7",
+    "eslint-plugin-roblox-ts": "^1.5.0",
+    "prettier": "^3.10.1",
+    "roblox-ts": "^3.0.0",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@rbxts-ui/layout": "8.0.0",
+    "@rbxts-ui/primitives": "2.7.0",
+    "@rbxts-ui/rem": "2.4.2",
+    "@rbxts-ui/theme": "2.3.1",
+    "@rbxts-ui/utils": "2.4.1",
+    "@rbxts/pretty-react-hooks": "0.7.0",
+    "@rbxts/profile-store": "1.0.3",
+    "@rbxts/react": "17.3.13-ts.1",
+    "@rbxts/react-reflex": "0.3.7",
+    "@rbxts/react-ripple": "3.0.1",
+    "@rbxts/react-roblox": "17.3.13-ts.1",
+    "@rbxts/reflex": "4.3.1",
+    "@rbxts/remo": "1.5.3",
+    "@rbxts/ripple": "0.10.2",
+    "@rbxts/services": "1.6.0",
+    "@rbxts/set-timeout": "1.1.2",
+    "@rbxts/t": "3.2.1"
+  }
+}

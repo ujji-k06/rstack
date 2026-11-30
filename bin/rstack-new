@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Usage: rstack-new <dir>
+# Copies the rstack template into a new roblox-ts game, installs it, runs its
+# checks and makes the first commit.
+set -euo pipefail
+dir=${1:?usage: rstack-new <dir>}
+[ -e "$dir" ] && { echo "rstack-new: $dir already exists" >&2; exit 1; }
+rstack=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
+
+mkdir -p "$dir"
+# The committed template only, so local node_modules and build output stay behind.
+git -C "$rstack" archive HEAD:template | tar -x -C "$dir"
+cd "$dir"
+npm ci --no-audit --no-fund
+git init -q
+while IFS= read -r check; do
+	case $check in '' | '#'*) continue ;; esac
+	echo "rstack-new: $check"
+	sh -c "$check"
+done < .claude/verify
+git add -A
+git commit -qm "Create game from the rstack template"
+echo "rstack-new: ready in $dir. Next: npm run serve, connect Rojo in Studio, then /rstack:rbx."

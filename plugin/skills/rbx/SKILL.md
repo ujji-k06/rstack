@@ -1,0 +1,30 @@
+---
+name: rbx
+description: Router for roblox-ts game work in rstack. Picks the new-game, feature or bug-fix playbook and runs it.
+disable-model-invocation: true
+argument-hint: "[new-game | feature | bug-fix] <what>"
+---
+
+# rbx
+
+Every path in this skill and its playbooks is relative to this skill's base directory, shown above. Resolve them to absolute paths before you hand them to a subagent.
+
+## Every run
+
+1. **Restate.** Open your first reply with the goal in one line and the smallest change that meets it.
+2. **Clear the debt.** Read `GAME.md`. Each line under "Unverified" is a check that never ran in Studio. Run it through rbx-verify and delete the line once it passes. If Studio is unavailable, say so and keep the line.
+3. **Pick a playbook** from `$ARGUMENTS` or the request:
+   - `playbooks/new-game.md`: a new game, or a fresh `rstack-new` project whose GAME.md still has the placeholder pitch.
+   - `playbooks/feature.md`: anything a player will see or the server will enforce.
+   - `playbooks/bug-fix.md`: something that worked, or should have, and doesn't.
+   - None fits (a question, a rename, a config tweak): answer or do it directly under the canon, then verify as rbx-verify says.
+4. **Copy the playbook's steps into the todo list word for word** and work them in order. Don't merge or skip steps; if one doesn't apply, mark it done with the reason.
+5. **Read before you write.** Load the `rbx-stack` skill before touching code, and read `../rbx-verify/SKILL.md` before the first check in Studio. Read `principles.md` once per session.
+6. **End with the playbook's Reply spec**, and name each principle that shaped a decision.
+
+## Delegation
+
+- Studio is a single shared instance. Only the main session calls `mcp__studio__*`, one step at a time.
+- Delegate only file work that touches 4 or more files, or recon across 3 or more. Each kickoff starts with: `Read <absolute path to worker.md> before anything else.` Then name the files, the data shape and the checks.
+- You own the result. Read the subagent's diff yourself before you verify or commit it.
+- A non-trivial diff goes to the `reviewer` subagent with `../rbx-stack/references/production.md` as its checklist. Fix its critical items before committing.

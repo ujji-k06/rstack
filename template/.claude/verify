@@ -1,0 +1,6 @@
+# The Stop hook runs each line; any failure blocks "done".
+npx rbxtsc
+npx eslint src
+rojo-doctor check --all
+# Ship check: no spec or Jest module may reach the published place.
+! rojo sourcemap default.project.json | grep -qE '"name":"([^"]*\.spec|[Jj]est[^"]*)"'

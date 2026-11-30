@@ -1,0 +1,17 @@
+# Playbook: feature
+
+1. Write the feature as player-visible behaviour plus the server rule that enforces it, in two lines.
+2. Name the data shape before any code, in your reply: state fields and their types, actions, selectors, remote intents with their `t` validators, and new save fields. Keep state terse; derive the rest with selectors.
+3. Find the closest existing feature (the `currency` reference at least) and copy its file layout:
+   - `src/shared/features/<name>/index.ts`: slice, actions, selectors
+   - `src/server/features/<name>/index.ts`: `create<Name>(deps)` with every source of variation injected
+   - `src/client/features/<name>/index.tsx`: components and hooks
+   - edits to `src/shared/store/index.ts`, `src/shared/save.ts` and `src/shared/remotes.ts` as the shape requires
+4. Wire it in `main.server.ts` and `main.client.tsx` only.
+5. Decide whether the feature needs a spec. Only the invariants listed in CLAUDE.md's testing policy qualify. If it does: one `<name>.spec.ts` next to the server feature, 3 to 8 cases against the public API, then the break-it check for every case (rbx-verify Evidence).
+6. Run `.claude/verify` line by line until every line passes.
+7. rbx-verify Evidence: paste the stamp-matched JSON with `pass: true`.
+8. rbx-verify Drive: trigger the feature the way a player would, assert its visible effect after the server round trip, pass the console gate, and screenshot it on a phone, a tablet and a console.
+9. Update the feature's line in GAME.md, then commit.
+
+**Reply:** the two-line behaviour; the data shape as built; files changed; the Jest JSON verdict line (or why the feature has no spec); the playtest assert with its observed value; device sizes checked and the smallest touch target measured; anything written under Unverified.
