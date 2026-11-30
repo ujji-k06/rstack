@@ -1,6 +1,6 @@
 ---
 name: rbx
-description: Runs rstack playbooks (new game, feature, bug fix) for roblox-ts games.
+description: Runs rstack playbooks (new game, feature, bug fix, finalize, UI, performance) for roblox-ts games.
 disable-model-invocation: true
 argument-hint: "[new-game | feature | bug-fix | finalize | ui | perf] <what>"
 ---
@@ -27,11 +27,14 @@ Every path in this skill and its playbooks is relative to this skill's base dire
 
 ## Machine-local parts
 
-`rstack-new` on PATH and the Stop hook that runs `.claude/verify` live outside this plugin, in `~/.local/bin` and `~/.claude`. If the Stop hook is missing, run every line of `.claude/verify` yourself before you call work done.
+`rstack-new` and `ds` on PATH and the Stop hook that runs `.claude/verify` live outside this plugin, in `~/.local/bin` and `~/.claude`. If the Stop hook is missing, run every line of `.claude/verify` yourself before you call work done. If `ds` is missing, give the same briefs to your harness's own subagents. The Stop hook checks the folder the session is in, plus files changed through Edit and Write; it can't see edits from `ds` or the shell. So `cd` into the game folder in a shell call of its own before any other work.
 
 ## Delegation
 
 - Studio is a single shared instance. Only the main session calls `mcp__studio__*`, one step at a time.
-- Delegate mechanical file work across about 10 or more files, or recon you don't need to read yourself. A change you have to plan from the code (a feature, a screen) is cheaper done in the main session. A kickoff for a subagent that edits files starts with: `Read <absolute path to worker.md> before anything else.` Then name the files, the data shape and the checks. Read-only recon goes to `scout` without it.
-- You own the result. Read the subagent's diff yourself before you verify or commit it.
+- Subagents are DeepSeek workers run through `ds` from the game folder, so they load its CLAUDE.md: `ds "<brief>"` edits files and `ds scout "<question>"` only reads. One call can run for 15 minutes, so give the shell call a timeout above 900 s. Pass the brief as one argument the shell won't expand, such as a quoted heredoc or an interpolated value: inside double quotes, backticks run as commands.
+- Plan in the main session and hand the writing to workers. Once a feature's data shape is in code (the shared slice, save fields and remote intents from feature step 2), commit it, then give its server feature and its client feature to two workers at once. The spec imports the server feature, so brief it after the server worker returns, and keep `parallel` in its brief until you have wired the roots. Mechanical work across about 10 or more files goes the same way. Make a change yourself when its brief would be longer than its diff.
+- A worker's brief starts with `Read <absolute path to worker.md> before anything else.` Then it names the files the worker owns, the data shape, every server rule the code must enforce (a worker checks only what the brief names), the design doc section it implements, if any, and the checks. Scout briefs skip worker.md.
+- Workers that run at the same time share one working tree. Give each its own files, put `parallel` in every brief, and run `.claude/verify` yourself after the last one returns.
+- You own the result. Read each worker's diff yourself before you verify or commit it.
 - A non-trivial diff goes to the `rstack:rbx-reviewer` agent before Studio verification (the playbooks say where). It reads the canon and the production checklist itself. Fix its critical items before committing, and paste its report verbatim.

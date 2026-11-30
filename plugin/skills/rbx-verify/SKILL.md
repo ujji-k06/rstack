@@ -57,6 +57,7 @@ A `no` means Rojo is serving the wrong project or isn't connected: `npm run serv
   - Gamepad codes sent with `user_keyboard_input` arrive as keyboard input. ContextActionService bindings fire, but D-pad and ButtonA don't move or press anything, and `PreferredInput` flips to KeyboardAndMouse. Call `SetDeviceAsync("xbox")` again before the next click.
   - `VirtualInputManager`'s gamepad methods are blocked for scripts, so D-pad navigation needs a real controller.
   - Never send Escape as a Back key: it opens Roblox's menu. If it was sent, send it again, and check `GuiService.MenuIsOpen` is false.
+  - `start_stop_play` starts one client, so nothing here can show two players together (a duel, a trade, matchmaking). Prove the feature against a bot or recorded opponent if the game has one, and write `unverified: two live clients (needs a published place and two devices)`.
 
 ## Measure (performance)
 
@@ -73,6 +74,8 @@ During Play, read `measure.luau`, set its three settings, and send it alone in o
 ## Cleanup
 
 `SetDeviceAsync("iphone_17_pro")` (this Studio's usual device), then `start_stop_play` with `is_start: false`. Leave `npm run serve` running while work continues, and stop it at the end of the session.
+
+Before publishing a place, stop `npm run serve`, run `rojo serve default.project.json` and connect, then check with `execute_luau` that no `.spec` module is left under `ServerScriptService.TS` and no Jest package under `ReplicatedStorage.rbxts_include`. A place published from the test session ships the specs and Jest to clients.
 
 ## Gotchas
 

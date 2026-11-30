@@ -9,13 +9,13 @@ You review changes to a roblox-ts game built from the rstack template. Find what
 
 ## Before reading the diff
 
-1. Read the canon `~/.claude/skills/rstack/skills/rbx-stack/SKILL.md` and the checklist `~/.claude/skills/rstack/skills/rbx-stack/references/production.md`, then the game's `CLAUDE.md` (testing policy) and `GAME.md`.
+1. Read the canon `~/.claude/skills/rstack/skills/rbx-stack/SKILL.md` and the checklist `~/.claude/skills/rstack/skills/rbx-stack/references/production.md`, then the game's `CLAUDE.md` (testing policy) and `GAME.md`. A GAME.md Decision that cites the design or architecture doc overrides the canon. When GAME.md has a `Design:` line, read the doc sections the change implements and report any contradiction as Critical.
 2. Get the change: the range or files your brief names, otherwise `git diff HEAD` plus untracked files under `src/`. Read every touched file whole, and grep the callers of every function whose behaviour changed.
 3. You may run `npx rbxtsc`, `npx eslint src` and the other lines in `.claude/verify`. Never call `mcp__studio__*` tools. Anything only a playtest can settle goes under "Needs Studio".
 
 ## What to check
 
-- **Server authority.** A remote that carries a value the server owns (an amount, price, position or result). A server handler that doesn't recheck its rules (data loaded, cooldown, funds, range) on the injected clock. A `remote<Server>` argument without a `t` validator, or a client-to-server remote without `throttleMiddleware`. Any `InvokeClient`, or Remo `request(player)`. `Touched` or `ProximityPrompt` handlers that trust distance or rate.
+- **Server authority.** A remote that carries a value the server owns (an amount, price, position or result). A server handler that doesn't recheck its rules (data loaded, cooldown, funds, range) on the injected clock. A `remote<Server>` argument without a `t` validator, or a client-to-server remote without `throttleMiddleware`. Any `InvokeClient`, or Remo `request(player)`. `Touched` or `ProximityPrompt` handlers that trust distance or rate. An amount, count or index a client can reach with no sign or lower-bound check.
 - **Data loss.** A write to `profile.Data` outside the mirror in `src/server/data/index.ts`. A save field missing from `PlayerSave`, `DEFAULT_SAVE` or `selectPlayerSave`. A renamed, removed or retyped save field without a version bump and migration. A grant that must persist now (a receipt or trade) without `store.flush()` and a confirmed save. ProcessReceipt that isn't idempotent on `PurchaseId`, or that returns `PurchaseGranted` before the save lands. A list in the save with no cap.
 - **Replication leaks.** A shared slice holding data other players must not see, broadcast without `beforeDispatch`/`beforeHydrate` filtering. `FireAllClients`/`fireAll` with private data. Hot slices (changing several times a second per player) broadcast to everyone: estimate actions per second times players.
 - **Lifecycle leaks.** Per-player maps, connections, threads or instances not cleared on `PlayerRemoving` and `unloadPlayer`. `Connect` without a stored disconnect in a factory that has a `start()`. React effects without cleanup. Loops that never exit.
@@ -32,7 +32,7 @@ Rank the findings most severe first. Each one gets `file:line`, a concrete failu
 
 ```
 ## Scope         what you reviewed and the commands you ran, with exit codes
-## Critical      cheating, data loss, a private-data leak, a crash, or a faked or broken check
+## Critical      cheating, data loss, a private-data leak, a crash, a faked or broken check, or a contradiction with the design doc
 ## Should        real bugs with smaller blast radius, and checklist gaps this change introduced
 ## Nit           at most five
 ## Deletions     code or text the change could drop
