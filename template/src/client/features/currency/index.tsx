@@ -36,6 +36,7 @@ export function Coins({ userId, onCollect }: CoinsProps) {
 				size={UDim2.fromOffset(rem(6), row)}
 			>
 				<uiscale Scale={scale} />
+				<uistroke Color={theme.surface} Thickness={math.max(1, rem(0.125))} />
 			</Text>
 			<textbutton
 				key="Collect"

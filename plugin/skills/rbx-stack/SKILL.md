@@ -78,7 +78,7 @@ Adding feature `<name>`:
 
 ## UI
 - One root: `createRoot(new Instance("Folder"))` renders `createPortal(<StrictMode><ReflexProvider><RemProvider><App />…, PlayerGui)` (`src/client/main.client.tsx`). No other `createRoot`.
-- `App` (`src/client/app.tsx`) holds one `Layer` per surface: HUD at `displayOrder={1}`; menus, modals and toasts each get a Layer with a higher displayOrder. A Layer is a ScreenGui with ResetOnSpawn false and IgnoreGuiInset true.
+- `App` (`src/client/app.tsx`) holds one `Layer` per surface: HUD at `displayOrder={1}`; menus, modals and toasts each get a Layer with a higher displayOrder. A Layer is a ScreenGui with ResetOnSpawn false and IgnoreGuiInset true. Menus: one client `menu` slice, `useBack` and `useGamepadSelect` (`references/ui.md`).
 - `<RemProvider minimumRem={8} maximumRem={math.huge}>`. The defaults (6 and 14) cap rem at 14 on every screen, and at 6 the Collect button measured 48x18 px on phones.
 - Size everything with `const rem = useRem()`: `rem(2)` is two rem in pixels. Wrap every tappable width and height in `touch()`, which floors at 44 px: `touch(rem(3))`.
 - `HStack` and `VStack` `spacing` and `padding` are raw pixels: pass `rem(0.5)`, never `0.5`.
@@ -108,6 +108,7 @@ Each line names what catches it.
 - `@rbxts-ui` imported outside `client/ui`. Nothing: remember it.
 - RemProvider without `minimumRem` and `maximumRem`, or a tap target under 44 px. rbx-verify device screenshots.
 - Stack `spacing` or `padding` passed in rem units. rbx-verify device screenshots.
+- A conditionally rendered stack child reappears at the end of the row (LayoutOrder ties). Toggle `visible`, or set `layoutOrder` on every child.
 - Empty broadcast batch (reflex#31). Nothing: keep the `size() > 0` guard.
 - Per-player data reaching other clients. The privacy filter spec.
 - Unmemoised table selector. Reflex's Studio warning.

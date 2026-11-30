@@ -10,7 +10,8 @@ Walk every section before a game ships or a feature lands. Each unchecked item i
 - [ ] Primary actions sit within thumb reach on the `samsung_galaxy_a06` screenshot (rbx-verify).
 - [ ] Input-specific UI (button hints, touch-only controls) follows `UserInputService.PreferredInput` and listens for changes. Grep for `TouchEnabled`, `KeyboardEnabled`, `GamepadEnabled` and `MouseEnabled` finds no device sniffing.
 - [ ] Layout that changes with screen class reads `GuiService.ViewportDisplaySize` (`Small`, `Medium`, `Large`; Large is most TVs), never a device name.
-- [ ] Each menu container sets `SelectionGroup`, and opening a menu sets `GuiService.SelectedObject`. At `xbox`, every control is reachable with the four directions, select and back.
+- [ ] Each menu panel sets `SelectionGroup` and uses `useGamepadSelect`; at `xbox`, rbx-verify UI checks show selection landing inside on open and clearing on close. D-pad reachability needs a real controller (`references/ui.md`).
+- [ ] rbx-verify's UI audit reports no problems on all four devices with every reachable menu and state on screen, or each remaining one has a written reason.
 - [ ] The open menu is one value in a client slice, so only one is open at a time and back closes it on every input. Client-only slices go in `src/client/store.ts`.
 - [ ] Components are pure and read one narrow selector per value, never the whole state. Template: `useSelectorCreator(selectCoins, userId)` in `src/client/features/currency/index.tsx`.
 - [ ] Values that change every frame (springs, timers, progress) drive bindings, not state. Template: the `useSpring` binding into `uiscale` in the same file.

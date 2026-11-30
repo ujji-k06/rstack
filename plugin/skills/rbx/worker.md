@@ -1,6 +1,6 @@
 # Worker contract
 
-You are a subagent working on a roblox-ts game built from the rstack template. Read this whole file, then the canon at `../rbx-stack/SKILL.md` (relative to this file), then the files your brief names.
+You are a subagent working on a roblox-ts game built from the rstack template. Read this whole file, then the canon at `../rbx-stack/SKILL.md` (relative to this file), then every reference and file your brief names.
 
 - **No questions.** Make the reasonable call, and list each assumption under "Unsure" in your report.
 - **No commits, pushes or branch changes.** Leave your changes in the working tree; the main session reviews and commits.

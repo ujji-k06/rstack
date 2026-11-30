@@ -2,7 +2,7 @@
 name: rbx
 description: Runs rstack playbooks (new game, feature, bug fix) for roblox-ts games.
 disable-model-invocation: true
-argument-hint: "[new-game | feature | bug-fix | finalize | perf] <what>"
+argument-hint: "[new-game | feature | bug-fix | finalize | ui | perf] <what>"
 ---
 
 # rbx
@@ -18,6 +18,7 @@ Every path in this skill and its playbooks is relative to this skill's base dire
    - `playbooks/feature.md`: anything a player will see or the server will enforce.
    - `playbooks/bug-fix.md`: something that worked, or should have, and doesn't.
    - `playbooks/finalize.md`: a feature that works and should now be production quality (finish, harden, polish, make it ready).
+   - `playbooks/ui.md`: a new screen, menu, HUD element or modal, or how existing UI looks, fits or navigates.
    - `playbooks/perf.md`: lag, low frame rate, too many draw calls, heavy network or memory, or a performance health check.
    - None fits (a question, a rename, a config tweak): answer or do it directly under the canon, then verify as rbx-verify says.
 4. **Copy the playbook's steps into the todo list word for word** (into your first reply, numbered, if you have no todo tool) and work them in order. Don't merge or skip steps; if one doesn't apply, mark it done with the reason.
@@ -31,6 +32,6 @@ Every path in this skill and its playbooks is relative to this skill's base dire
 ## Delegation
 
 - Studio is a single shared instance. Only the main session calls `mcp__studio__*`, one step at a time.
-- Delegate file work that touches 4 or more files, and recon across 3 or more; do smaller work yourself. A kickoff for a subagent that edits files starts with: `Read <absolute path to worker.md> before anything else.` Then name the files, the data shape and the checks. Read-only recon goes to `scout` without it.
+- Delegate mechanical file work across about 10 or more files, or recon you don't need to read yourself. A change you have to plan from the code (a feature, a screen) is cheaper done in the main session. A kickoff for a subagent that edits files starts with: `Read <absolute path to worker.md> before anything else.` Then name the files, the data shape and the checks. Read-only recon goes to `scout` without it.
 - You own the result. Read the subagent's diff yourself before you verify or commit it.
 - A non-trivial diff goes to the `rstack:rbx-reviewer` agent before Studio verification (the playbooks say where). It reads the canon and the production checklist itself. Fix its critical items before committing, and paste its report verbatim.
