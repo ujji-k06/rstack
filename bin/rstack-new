@@ -20,4 +20,4 @@ while IFS= read -r check; do
 done < .claude/verify
 git add -A
 git commit -qm "Create game from the rstack template"
-echo "rstack-new: ready in $dir. Next: npm run serve, connect Rojo in Studio, then /rstack:rbx."
+echo "rstack-new: ready in $dir. To work in Studio, run npm run serve there and connect Rojo."

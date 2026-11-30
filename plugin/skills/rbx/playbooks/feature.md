@@ -7,11 +7,12 @@
    - `src/server/features/<name>/index.ts`: `create<Name>(deps)` with every source of variation injected
    - `src/client/features/<name>/index.tsx`: components and hooks
    - edits to `src/shared/store/index.ts`, `src/shared/save.ts` and `src/shared/remotes.ts` as the shape requires
-4. Wire it in `main.server.ts` and `main.client.tsx` only.
+4. Wire it in `main.server.ts`, `main.client.tsx` and `app.tsx` (to mount it), and nowhere else.
 5. Decide whether the feature needs a spec. Only the invariants listed in CLAUDE.md's testing policy qualify. If it does: one `<name>.spec.ts` next to the server feature, 3 to 8 cases against the public API, then the break-it check for every case (rbx-verify Evidence).
 6. Run `.claude/verify` line by line until every line passes.
-7. rbx-verify Evidence: paste the stamp-matched JSON with `pass: true`.
-8. rbx-verify Drive: trigger the feature the way a player would, assert its visible effect after the server round trip, pass the console gate, and screenshot it on a phone, a tablet and a console.
-9. Update the feature's line in GAME.md, then commit.
+7. Send a non-trivial diff to the `reviewer` subagent with `../rbx-stack/references/production.md` as its checklist, and fix its critical items now, before Studio. Write its other findings into GAME.md under Gaps or Unverified.
+8. rbx-verify Evidence: paste the stamp-matched JSON with `pass: true`.
+9. rbx-verify Drive: trigger the feature the way a player would, assert its visible effect after the server round trip, pass the console gate, and screenshot it on the four rbx-verify devices.
+10. Update the feature's line in GAME.md, then commit.
 
-**Reply:** the two-line behaviour; the data shape as built; files changed; the Jest JSON verdict line (or why the feature has no spec); the playtest assert with its observed value; device sizes checked and the smallest touch target measured; anything written under Unverified.
+**Reply:** the two-line behaviour; the data shape as built; files changed; the Jest JSON verdict line (or why the feature has no spec); the playtest assert with its observed value; device sizes checked and the smallest touch target measured; anything written under Unverified or Gaps.

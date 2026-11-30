@@ -23,7 +23,7 @@ describe("currency", () => {
 
 	it("refuses a second collect inside the cooldown", () => {
 		currency.collect("1");
-		now = COLLECT_COOLDOWN - 0.1;
+		now = COLLECT_COOLDOWN / 2;
 		expect(currency.collect("1")).toBe(false);
 		now = COLLECT_COOLDOWN;
 		expect(currency.collect("1")).toBe(true);

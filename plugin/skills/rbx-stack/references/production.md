@@ -1,12 +1,12 @@
 # Production checklist
 
-Walk every section before a game ships or a feature lands. Each unchecked item is either fixed or written into GAME.md as `unverified: <what> (<why>)`; an item marked rbx-verify counts only with the main session's Studio evidence.
+Walk every section before a game ships or a feature lands. Each unchecked item is fixed, or written into GAME.md: under Gaps when it is not built yet, under Unverified when it is built but not proven in Studio. An item marked rbx-verify counts only with the main session's Studio evidence.
 
 ## UI and input
 - [ ] One React root, and one `Layer` per layer (world, HUD, menus, modals, toasts) ordered by `displayOrder`. Template: `src/client/main.client.tsx`, `src/client/app.tsx`.
 - [ ] Sizes go through `rem()` and layout through `HStack`/`VStack`. Stack `spacing` and `padding` are raw pixels, so they take `rem(n)` too. Grep features for number literals in `UDim2.fromOffset(` and `new UDim2(`. Template: `src/client/features/currency/index.tsx`.
 - [ ] Every tappable element is at least 44 px on both sides at `samsung_galaxy_a06` (rbx-verify: read `AbsoluteSize` in the Client datamodel). Template: `touch()` in `src/client/ui/index.ts`, `minimumRem={8}` in `src/client/main.client.tsx`.
-- [ ] Nothing tappable sits under the notch or the Roblox top bar on the `iphone_17_pro` screenshot (rbx-verify). `Layer` sets `IgnoreGuiInset`, which gives `ScreenInsets.DeviceSafeInsets`: clear of cutouts, with no inset for the top bar buttons.
+- [ ] Nothing tappable sits under the notch or the Roblox top bar at `iphone_17_pro`, judged from a desktop screenshot of the Studio window (`screen_capture` omits both). `Layer` sets `IgnoreGuiInset`, which gives `ScreenInsets.DeviceSafeInsets`: clear of cutouts, with no inset for the top bar buttons.
 - [ ] Primary actions sit within thumb reach on the `samsung_galaxy_a06` screenshot (rbx-verify).
 - [ ] Input-specific UI (button hints, touch-only controls) follows `UserInputService.PreferredInput` and listens for changes. Grep for `TouchEnabled`, `KeyboardEnabled`, `GamepadEnabled` and `MouseEnabled` finds no device sniffing.
 - [ ] Layout that changes with screen class reads `GuiService.ViewportDisplaySize` (`Small`, `Medium`, `Large`; Large is most TVs), never a device name.

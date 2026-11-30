@@ -12,19 +12,19 @@ Every path in this skill and its playbooks is relative to this skill's base dire
 ## Every run
 
 1. **Restate.** Open your first reply with the goal in one line and the smallest change that meets it.
-2. **Clear the debt.** Read `GAME.md`. Each line under "Unverified" is a check that never ran in Studio. Run it through rbx-verify and delete the line once it passes. If Studio is unavailable, say so and keep the line.
+2. **Clear the debt.** Read `GAME.md` if the game exists yet. Each line under "Unverified" is a check that never ran in Studio. Run it through rbx-verify and delete the line once it passes. If Studio is unavailable, say so and keep the line.
 3. **Pick a playbook** from `$ARGUMENTS` or the request:
    - `playbooks/new-game.md`: a new game, or a fresh `rstack-new` project whose GAME.md still has the placeholder pitch.
    - `playbooks/feature.md`: anything a player will see or the server will enforce.
    - `playbooks/bug-fix.md`: something that worked, or should have, and doesn't.
    - None fits (a question, a rename, a config tweak): answer or do it directly under the canon, then verify as rbx-verify says.
-4. **Copy the playbook's steps into the todo list word for word** and work them in order. Don't merge or skip steps; if one doesn't apply, mark it done with the reason.
-5. **Read before you write.** Load the `rbx-stack` skill before touching code, and read `../rbx-verify/SKILL.md` before the first check in Studio. Read `principles.md` once per session.
+4. **Copy the playbook's steps into the todo list word for word** (into your first reply, numbered, if you have no todo tool) and work them in order. Don't merge or skip steps; if one doesn't apply, mark it done with the reason.
+5. **Read before you write.** Load the `rbx-stack` skill (or read `../rbx-stack/SKILL.md`) before touching code, and read `../rbx-verify/SKILL.md` before the first check in Studio. Read `principles.md` once per session.
 6. **End with the playbook's Reply spec**, and name each principle that shaped a decision.
 
 ## Delegation
 
 - Studio is a single shared instance. Only the main session calls `mcp__studio__*`, one step at a time.
-- Delegate only file work that touches 4 or more files, or recon across 3 or more. Each kickoff starts with: `Read <absolute path to worker.md> before anything else.` Then name the files, the data shape and the checks.
+- Delegate file work that touches 4 or more files, and recon across 3 or more; do smaller work yourself. Each kickoff starts with: `Read <absolute path to worker.md> before anything else.` Then name the files, the data shape and the checks.
 - You own the result. Read the subagent's diff yourself before you verify or commit it.
-- A non-trivial diff goes to the `reviewer` subagent with `../rbx-stack/references/production.md` as its checklist. Fix its critical items before committing.
+- A non-trivial diff goes to the `reviewer` subagent before Studio verification (the playbooks say where) with `../rbx-stack/references/production.md` as its checklist. Fix its critical items before committing.
