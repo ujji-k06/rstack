@@ -9,6 +9,6 @@
    - **Delete**, only once another per-player slice exists (`src/server/data/index.ts` needs one to load saves into): remove its slice from `shared/store`, its field from `shared/save.ts` and `selectPlayerSave`, its remote, its wiring in both roots and `app.tsx`, and its spec.
    - **Keep**: nothing to do.
 6. Build each of the three features with `feature.md`, one at a time, verifying and committing each before starting the next.
-7. Run the reviewer pass over the whole game with `../rbx-stack/references/production.md` and fix its critical items. Anything left open goes under Unverified or Decisions in GAME.md.
+7. Send the whole game to the `rstack:rbx-reviewer` agent and fix its critical items. Anything left open goes under Unverified or Decisions in GAME.md.
 
 **Reply:** the game's path; the pitch line; for each feature, one line with its Jest verdict (`pass`, test count) and its playtest assert; the device sizes checked; every line still under Unverified and Gaps; the next feature you would build and why.

@@ -6,4 +6,9 @@ test.project.json
 sourcemap.json
 *.rbxl
 *.rbxlx
-.claude/settings.local.json
+# ~/.gitignore_global ignores CLAUDE.md and .claude/. Track the testing policy and the
+# Stop hook's checks; keep the rest of .claude/ (local settings included) out.
+!/CLAUDE.md
+!/.claude/
+/.claude/*
+!/.claude/verify

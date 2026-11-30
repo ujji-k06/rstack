@@ -2,7 +2,7 @@
 name: rbx
 description: Runs rstack playbooks (new game, feature, bug fix) for roblox-ts games.
 disable-model-invocation: true
-argument-hint: "[new-game | feature | bug-fix] <what>"
+argument-hint: "[new-game | feature | bug-fix | finalize] <what>"
 ---
 
 # rbx
@@ -17,6 +17,7 @@ Every path in this skill and its playbooks is relative to this skill's base dire
    - `playbooks/new-game.md`: a new game, or a fresh `rstack-new` project whose GAME.md still has the placeholder pitch.
    - `playbooks/feature.md`: anything a player will see or the server will enforce.
    - `playbooks/bug-fix.md`: something that worked, or should have, and doesn't.
+   - `playbooks/finalize.md`: a feature that works and should now be production quality (finish, harden, polish, make it ready).
    - None fits (a question, a rename, a config tweak): answer or do it directly under the canon, then verify as rbx-verify says.
 4. **Copy the playbook's steps into the todo list word for word** (into your first reply, numbered, if you have no todo tool) and work them in order. Don't merge or skip steps; if one doesn't apply, mark it done with the reason.
 5. **Read before you write.** Load the `rbx-stack` skill (or read `../rbx-stack/SKILL.md`) before touching code, and read `../rbx-verify/SKILL.md` before the first check in Studio. Read `principles.md` once per session.
@@ -24,11 +25,11 @@ Every path in this skill and its playbooks is relative to this skill's base dire
 
 ## Machine-local parts
 
-`rstack-new` on PATH, the `reviewer` subagent and the Stop hook that runs `.claude/verify` live outside this plugin, in `~/.local/bin` and `~/.claude`. If the Stop hook is missing, run every line of `.claude/verify` yourself before you call work done.
+`rstack-new` on PATH and the Stop hook that runs `.claude/verify` live outside this plugin, in `~/.local/bin` and `~/.claude`. If the Stop hook is missing, run every line of `.claude/verify` yourself before you call work done.
 
 ## Delegation
 
 - Studio is a single shared instance. Only the main session calls `mcp__studio__*`, one step at a time.
 - Delegate file work that touches 4 or more files, and recon across 3 or more; do smaller work yourself. Each kickoff starts with: `Read <absolute path to worker.md> before anything else.` Then name the files, the data shape and the checks.
 - You own the result. Read the subagent's diff yourself before you verify or commit it.
-- A non-trivial diff goes to the `reviewer` subagent before Studio verification (the playbooks say where) with `../rbx-stack/references/production.md` as its checklist. Fix its critical items before committing.
+- A non-trivial diff goes to the `rstack:rbx-reviewer` agent before Studio verification (the playbooks say where). It reads the canon and the production checklist itself. Fix its critical items before committing, and paste its report verbatim.

@@ -1,6 +1,0 @@
-# ~/.gitignore_global ignores CLAUDE.md and .claude/ everywhere. The template ships
-# both to new games (where they stay untracked), so track them here.
-!/template/CLAUDE.md
-!/template/.claude/
-/template/.claude/*
-!/template/.claude/verify
