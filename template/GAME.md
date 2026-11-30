@@ -10,7 +10,7 @@ Core loop: what the player does every 30 seconds, and why they come back tomorro
 <!-- Built, but never proven in Studio: "unverified: <what> (<why>)". /rstack:rbx clears these first. -->
 
 ## Gaps
-<!-- Production checklist items not built yet: "<item> (<file it belongs in>)". -->
+<!-- Known problems not fixed yet: production checklist items not built, and problems measured but not fixed. "<item> (<where>, <number if measured>)". -->
 
 ## Decisions
 <!-- Newest first: "YYYY-MM-DD: decision, because reason." -->

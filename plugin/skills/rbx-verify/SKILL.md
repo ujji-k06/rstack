@@ -12,7 +12,7 @@ The main session runs this, one step at a time; subagents never call `mcp__studi
 
 1. `mcp__studio__list_roblox_studios`. Studio takes 30 to 90 s to register after a place opens, so retry for up to 90 s. Keep the `id` for every later call.
 2. Still `[]`: ask the user to open Studio on a Baseplate with Assistant's MCP server enabled, or open it yourself with the desktop MCP if you have it (this machine runs Studio under Vinegar; see `~/.claude/MCP-STACK.md`). If Studio stays closed, paste the `[]`, add `unverified: <check> (Studio closed)` to GAME.md, and don't claim the work is done.
-3. In the game folder, start `npm run serve` in the background and leave it running. Studio's Rojo plugin offers Connect for `localhost:34872`: click it, and accept the sync prompt if one appears. Studio's sandbox can't read `~/Projects`, so code reaches it only through `rojo serve`. Only one game can serve on that port, and Studio holds one project at a time; if the serve output says the address is in use, another game is serving. Stop that serve, or run `npm run serve -- --port 34873` and enter that port in the Rojo panel. The stamp checks in Evidence and Drive fail until this game's serve is the one connected.
+3. In the game folder, start `npm run serve` in the background and leave it running. Studio's Rojo plugin offers Connect for `localhost:34872`: click it, and accept the sync prompt if one appears. If nothing pops up, open the Rojo panel from the Plugins tab (in a narrow window it sits under the ⋮ overflow menu). An "Auto Recovery File Found" dialog blocks Studio until you dismiss it. Studio's sandbox can't read `~/Projects`, so code reaches it only through `rojo serve`. Only one game can serve on that port, and Studio holds one project at a time; if the serve output says the address is in use, another game is serving. Stop that serve, or run `npm run serve -- --port 34873` and enter that port in the Rojo panel. The stamp checks in Evidence and Drive fail until this game's serve is the one connected.
 
 ## Doctor (once per session)
 
@@ -44,6 +44,18 @@ A `no` means Rojo is serving the wrong project or isn't connected: `npm run serv
 4. **Positive assert:** read the visible effect after the server round trip (a label's `Text`, an instance that appeared) with `execute_luau` on `Client`. The round trip takes a moment, so poll for up to 5 s until the value changes, then paste it. Firing a remote by hand only isolates a fault; it never counts as the pass. Remo names its RemoteEvents with dots (`currency.collect`), so look them up with `FindFirstChild`.
 5. **Console gate:** `get_console_output`. Count the `Stack Begin` blocks whose script isn't `AssistantCommand` (your own `execute_luau` errors), plus the `Infinite yield` lines. Both counts must be 0. The output has no severity markers, so don't grep for "error". Known noise: `Roblox API services unavailable` (ProfileStore without API access) and `ContentId ... failed` from Baseplate assets.
 6. **Devices:** for each of `samsung_galaxy_a06`, `iphone_17_pro`, `ipad_10th_generation` and `xbox`, run `SetDeviceAsync(id)` on `Client`, wait 0.6 s, then `screen_capture`. Judge layout only: nothing clipped or overlapping. Measure every tappable `AbsoluteSize`; on phones both sides must be at least 44. `screen_capture` shows only the 3D view and PlayerGui, with no notch and no Roblox top bar, so judge those at `iphone_17_pro` from a desktop MCP screenshot of the Studio window.
+
+## Measure (performance)
+
+During Play, read `measure.luau`, set its three settings, and send it alone in one `execute_luau` call. It returns one JSON object, and leaves the camera where it was and the MicroProfiler off.
+
+- **Settings:** `SECONDS` (capture length; the profiler keeps at most 256 frames), `LABELS` (names passed to `debug.profilebegin`) and `VIEWS` (client-only camera viewpoints, six numbers each). Each view takes at least a second, so a call runs for about 15 s under load.
+- **Output:**
+  - `views[]`: draw calls, triangles, shadow and UI draw calls per viewpoint. Client only; empty on `Server`.
+  - `capture`, taken afterwards at the starting camera: `frameMs`, `jobsMs` (heartbeat and simulation work per frame), `gpuMsLastFrame`, `scopes` (ms and calls per frame for each label), `heartbeatMs`, `recvKBps` and `sendKBps`.
+  - `"not found"`: the label or job never ran during the capture, or the build with it hasn't synced.
+  - `error`: nothing was measured; follow the `hint`.
+- How to read the numbers in Studio (refresh cap, one process for client and server, no memory, simulator versus hardware): see `../rbx-stack/references/performance.md`.
 
 ## Cleanup
 

@@ -1,6 +1,6 @@
 # Production checklist
 
-Walk every section before a game ships or a feature lands. Each unchecked item is fixed, or written into GAME.md: under Gaps when it is not built yet, under Unverified when it is built but not proven in Studio. An item marked rbx-verify counts only with the main session's Studio evidence.
+Walk every section before a game ships or a feature lands. Each unchecked item is fixed, or written into GAME.md: under Gaps when it is not built or fixed yet, under Unverified when it is built but not proven in Studio. An item marked rbx-verify counts only with the main session's Studio evidence.
 
 ## UI and input
 - [ ] One React root, and one `Layer` per layer (world, HUD, menus, modals, toasts) ordered by `displayOrder`. Template: `src/client/main.client.tsx`, `src/client/app.tsx`.
@@ -69,7 +69,8 @@ Walk every section before a game ships or a feature lands. Each unchecked item i
 - [ ] GAME.md Decisions names the target content maturity rating, and the game's own images, meshes and audio fit it. Roblox Kids accounts (ages 5 to 8) see Minimal or Mild; Select accounts (ages 9 to 15) see up to Moderate.
 
 ## Performance
-- [ ] No optimisation lands without a MicroProfiler capture (Ctrl+F6 in Studio) from before and after the change, cited in the report.
+- [ ] Every view is under the budgets in `performance.md` (scene and UI draw calls, triangles, network receive), measured with rbx-verify Measure at the busiest views.
+- [ ] No optimisation lands without before-and-after numbers from rbx-verify Measure, cited in the report (the perf playbook).
 - [ ] `Workspace.StreamingEnabled` is on. A script can't set it, so check Studio's Properties or read it in an rbx-verify `execute_luau`.
 - [ ] Streaming settings follow the docs' recommendations unless a capture says otherwise: `ModelStreamingBehavior` `Improved`, `StreamOutBehavior` `Opportunistic`, `StreamingMinRadius` 64, `StreamingTargetRadius` 1024.
 - [ ] Client code expects any world part to be missing. It finds parts by tag (`CollectionService:GetTagged()` plus `GetInstanceAddedSignal` and `GetInstanceRemovedSignal`), not by fixed `Workspace` paths. Grep `src/client` for `Workspace.` and `WaitForChild(`.
