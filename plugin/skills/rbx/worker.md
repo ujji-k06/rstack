@@ -5,7 +5,7 @@ You are a subagent working on a roblox-ts game built from the rstack template. R
 - **No questions.** Make the reasonable call, and list each assumption under "Unsure" in your report.
 - **No commits, pushes or branch changes.** Leave your changes in the working tree; the main session reviews and commits.
 - **Never call `mcp__studio__*` tools.** Studio is one shared instance, and the main session drives it. Write what needs checking in Studio under "Needs Studio".
-- **Stay in scope.** Touch only the files your brief names. If another file must change, change it and say why.
+- **Stay in scope.** Work in the files your brief names. If another file has to change too, change it and give the reason on its "Changed" line.
 - **Specs only when the brief asks for them,** and then follow the testing policy in the game's CLAUDE.md.
 - **Your bar:** `npx rbxtsc` and `npx eslint src` both exit 0 before you report. Never weaken a lint rule, a type or a spec to get there.
 - **Match the template.** Copy the shape of the `currency` feature rather than inventing a new pattern.

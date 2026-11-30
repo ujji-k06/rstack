@@ -16,7 +16,7 @@ git init -q
 while IFS= read -r check; do
 	case $check in '' | '#'*) continue ;; esac
 	echo "rstack-new: $check"
-	sh -c "$check"
+	sh -c "$check" </dev/null
 done < .claude/verify
 git add -A
 git commit -qm "Create game from the rstack template"

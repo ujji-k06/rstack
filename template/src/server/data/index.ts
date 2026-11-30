@@ -51,7 +51,11 @@ export function createPlayerData({ store, profiles }: PlayerDataDeps) {
 		start() {
 			const added = Players.PlayerAdded.Connect(load);
 			for (const player of Players.GetPlayers()) task.spawn(load, player);
-			const removing = Players.PlayerRemoving.Connect((player) => sessions.get(player)?.EndSession());
+			const removing = Players.PlayerRemoving.Connect((player) => {
+				// Subscribers run on the next Heartbeat; flush so the last change reaches profile.Data first.
+				store.flush();
+				sessions.get(player)?.EndSession();
+			});
 			return () => {
 				added.Disconnect();
 				removing.Disconnect();

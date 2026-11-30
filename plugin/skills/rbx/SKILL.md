@@ -22,6 +22,10 @@ Every path in this skill and its playbooks is relative to this skill's base dire
 5. **Read before you write.** Load the `rbx-stack` skill (or read `../rbx-stack/SKILL.md`) before touching code, and read `../rbx-verify/SKILL.md` before the first check in Studio. Read `principles.md` once per session.
 6. **End with the playbook's Reply spec**, and name each principle that shaped a decision.
 
+## Machine-local parts
+
+`rstack-new` on PATH, the `reviewer` subagent and the Stop hook that runs `.claude/verify` live outside this plugin, in `~/.local/bin` and `~/.claude`. If the Stop hook is missing, run every line of `.claude/verify` yourself before you call work done.
+
 ## Delegation
 
 - Studio is a single shared instance. Only the main session calls `mcp__studio__*`, one step at a time.

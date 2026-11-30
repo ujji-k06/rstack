@@ -6,7 +6,7 @@
    - `src/shared/features/<name>/index.ts`: slice, actions, selectors
    - `src/server/features/<name>/index.ts`: `create<Name>(deps)` with every source of variation injected
    - `src/client/features/<name>/index.tsx`: components and hooks
-   - edits to `src/shared/store/index.ts`, `src/shared/save.ts` and `src/shared/remotes.ts` as the shape requires
+   - edits to `src/shared/store/index.ts`, `src/shared/save.ts`, `src/shared/remotes.ts` and `selectPlayerSave` in `src/server/data/index.ts` as the shape requires
 4. Wire it in `main.server.ts`, `main.client.tsx` and `app.tsx` (to mount it), and nowhere else.
 5. Decide whether the feature needs a spec. Only the invariants listed in CLAUDE.md's testing policy qualify. If it does: one `<name>.spec.ts` next to the server feature, 3 to 8 cases against the public API, then the break-it check for every case (rbx-verify Evidence).
 6. Run `.claude/verify` line by line until every line passes.

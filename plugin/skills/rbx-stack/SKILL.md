@@ -59,7 +59,7 @@ Adding feature `<name>`:
 ## Net (Remo)
 - Remotes carry intents, never values: `collect: remote<Server>()`, and the server decides the amount (`src/shared/remotes.ts`). No `setCoins`.
 - Each argument gets a `t` validator, in order: `remote<Server, [slot: number]>(t.numberConstrained(1, 8))`. A failed check throws before the listener runs.
-- Every client-to-server remote gets `.middleware(throttleMiddleware(seconds))`. Calls inside the window are dropped per sender. Game rules such as cooldowns still live in the server feature, on the injected clock.
+- Every client-to-server remote gets `.middleware(throttleMiddleware(seconds))`, the store's `start` remote included. Calls inside the window are dropped per sender. Game rules such as cooldowns still live in the server feature, on the injected clock.
 - Async trap: on a `.returns(...)` remote, `throttleMiddleware` answers any call inside the window with that sender's previous result, whatever the arguments. Do not throttle an async remote whose answer depends on its arguments; rate-limit inside the handler.
 - Remote instances are named with dots (`currency.collect`) in Remo's container. Find them with `FindFirstChild("currency.collect")`.
 - Only the roots touch remotes. Server: `remotes.currency.collect.connect((player) => currency.collect(tostring(player.UserId)))`. Client: `onCollect={() => remotes.currency.collect.fire()}`.

@@ -6,7 +6,7 @@ import type { SharedState } from "shared/store";
 export function createAppRemotes() {
 	return createRemotes({
 		store: namespace({
-			start: remote<Server>(),
+			start: remote<Server>().middleware(throttleMiddleware(1)),
 			dispatch: remote<Client, [actions: BroadcastAction[]]>(),
 			hydrate: remote<Client, [state: SharedState]>(),
 		}),

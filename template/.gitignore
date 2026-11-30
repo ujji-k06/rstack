@@ -6,3 +6,4 @@ test.project.json
 sourcemap.json
 *.rbxl
 *.rbxlx
+.claude/settings.local.json

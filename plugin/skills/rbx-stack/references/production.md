@@ -91,6 +91,7 @@ Walk every section before a game ships or a feature lands. Each unchecked item i
 - [ ] `.claude/verify` passes: `rbxtsc`, ESLint, `rojo-doctor check --all` and the ship check (no spec or Jest module in `rojo sourcemap default.project.json`).
 - [ ] rbx-verify Jest passes: the stamp matches, at least one test ran, and failed, pending, todo and runtime-error suites are all 0.
 - [ ] rbx-verify playtest at `samsung_galaxy_a06`, `iphone_17_pro`, `ipad_10th_generation` and `xbox`: the HUD mounts (Client), state changes after one input (Server), and the console has no `Stack Begin` block outside `AssistantCommand` and no "Infinite yield".
+- [ ] The shipped project builds: `rojo build default.project.json -o ship.rbxl` exits 0. Every Studio check runs `test.project.json`, which adds the specs and Jest, so this is the only check of the shipped tree.
 - [ ] `git diff -U0 -- '*.spec.ts' | grep '^-.*expect('` is empty, or each removed assertion names the requirement that changed.
 - [ ] A real profile has saved in the published place (join, change a value, rejoin); Studio only ever runs `.Mock`.
 - [ ] The Content Ratings Questionnaire is answered on Creator Hub; without ratings, Roblox restricts who can play.

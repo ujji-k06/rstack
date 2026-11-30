@@ -3,4 +3,4 @@ npx rbxtsc
 npx eslint src
 rojo-doctor check --all
 # Ship check: no spec or Jest module may reach the published place.
-! rojo sourcemap default.project.json | grep -qE '"name":"([^"]*\.spec|[Jj]est[^"]*)"'
+m=$(rojo sourcemap default.project.json) && ! printf '%s' "$m" | grep -qE '"name":"([^"]*\.spec|[Jj]est[^"]*)"'

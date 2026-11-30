@@ -6,6 +6,11 @@ import jestPlugin from "eslint-plugin-jest";
 import robloxTs from "eslint-plugin-roblox-ts";
 import prettierRecommended from "eslint-plugin-prettier/recommended";
 
+const featureBoundaries = [
+	{ group: ["../*"], message: "Leave a feature through an absolute path to another feature's index." },
+	{ group: ["*/features/*/*"], message: "Import the feature's index, not its internals." },
+];
+
 export default [
 	{ ignores: ["out/", "include/"] },
 	js.configs.recommended,
@@ -30,12 +35,7 @@ export default [
 		rules: {
 			"no-restricted-imports": [
 				"error",
-				{
-					patterns: [
-						{ group: ["../*"], message: "Leave a feature through an absolute path to another feature's index." },
-						{ group: ["*/features/*/*"], message: "Import the feature's index, not its internals." },
-					],
-				},
+				{ patterns: featureBoundaries },
 			],
 		},
 	},
@@ -52,7 +52,26 @@ export default [
 			"jest/no-standalone-expect": "error",
 			"jest/no-restricted-matchers": [
 				"error",
-				{ toMatchSnapshot: "No snapshots.", toMatchInlineSnapshot: "No snapshots." },
+				{
+					toMatchSnapshot: "No snapshots.",
+					toMatchInlineSnapshot: "No snapshots.",
+					toThrowErrorMatchingSnapshot: "No snapshots.",
+					toThrowErrorMatchingInlineSnapshot: "No snapshots.",
+				},
+			],
+			// Repeats the feature boundaries, because this block's setting replaces the one above.
+			"no-restricted-imports": [
+				"error",
+				{
+					paths: [
+						{
+							name: "@rbxts/jest-globals",
+							importNames: ["jest"],
+							message: "No mocks or spies: inject a plain fake (a clock, a stub store) instead.",
+						},
+					],
+					patterns: featureBoundaries,
+				},
 			],
 			"no-restricted-properties": [
 				"error",
