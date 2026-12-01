@@ -59,10 +59,9 @@ Adding feature `<name>`:
 ## Net (Zap)
 - `net.zap` declares every event. `zap` generates `src/server/net.luau` and `src/client/net.luau` with `.d.ts` types (`opt typescript`, camelCase API). Commit the generated files and never edit them by hand.
 - Events carry intents, never values: `event currencyCollect` has no `data`, and the server decides the amount. No `setCoins`.
-- Bound every field of a client event: `u8 (1..8)`, `string.utf8 (..32)`, `u16[..10]`. Zap asserts the bounds as it reads a packet, so a bad value errors before its callback runs and drops the rest of that packet. A client event never carries `unknown`, which Zap passes through unchecked. Server events may, as the store sync does.
-- Zap has no throttle. A client event's handler must stay cheap at 1,000+ calls per second, so the server feature drops repeats before doing any work (a cooldown on the injected clock, as `collect` does).
-- Use `call: SingleAsync` (one callback, `setCallback`) or `ManyAsync` (`on`). A `Sync` callback that yields causes undefined behaviour and one that errors drops the packet, so keep `Sync` for measured hot paths.
-- Zap packs every event into the two RemoteEvents in `ReplicatedStorage.ZAP` (`ZAP_RELIABLE` and `ZAP_UNRELIABLE`), so no event has a RemoteEvent of its own.
+- Bound every field of a client event: `u8 (1..8)`, `string.binary (..32)`, `u16[..10]`. Zap asserts the bounds as it reads a packet, so a bad value errors before its callback runs and drops the rest of that packet. `string.utf8 (..N)` only caps the bytes at 4N and checks the encoding, so recheck `utf8.len` in the handler when the character count matters. Maps can't be bounded: send a bounded array. A client event never carries `unknown`, which Zap passes through unchecked. Server events may, as the store sync does.
+- Zap has no throttle, and one packet can carry thousands of copies of an event. Client events take `call: SingleSync`, so each copy costs a plain call (an async callback spawns a thread per copy), and their handlers drop repeats before any real work, as Reflex's `start` and the `collect` cooldown do. A sync callback must never yield (undefined behaviour) or error (the rest of the packet is dropped); a handler that has to yield takes `SingleAsync` and pays the thread per copy. Server events use `SingleAsync`.
+- Reliable events share `ReplicatedStorage.ZAP.ZAP_RELIABLE`. Each `type: Unreliable` event gets its own `ZAP_UNRELIABLE_<n>`.
 - Only the roots import the net modules. Server: `net.currencyCollect.setCallback((player) => currency.collect(tostring(player.UserId)))`. Client: `onCollect={() => net.currencyCollect.fire()}`.
 
 ## Data (ProfileStore)
@@ -114,9 +113,10 @@ Each line names what catches it.
 - Per-player data reaching other clients. The privacy filter spec.
 - Unmemoised table selector. Reflex's Studio warning.
 - Asserting on a subscription without `store.flush()`. The spec fails.
-- Client event that sends a value instead of an intent, or carries `unknown` or an unbounded field. Nothing: remember it.
-- `net.zap` edited without regenerating. `.claude/verify` runs `zap` first.
-- `Sync` event callback that yields or errors. Nothing: use `SingleAsync`.
+- Client event that sends a value instead of an intent, or carries `unknown`, a map or an unbounded field. Nothing: remember it.
+- `string.utf8 (..N)` read as a character cap. Nothing: it caps bytes at 4N, so recheck `utf8.len`.
+- Client event left on `SingleAsync`, or a `SingleSync` callback that yields or errors. Nothing: remember it.
+- `net.zap` edited without regenerating. `.claude/verify` runs `zap` first, so the build uses fresh modules and the regenerated files show in `git status`.
 - Writing `profile.Data` directly. Nothing: remember it; the next save change overwrites it.
 - Save field missing from `DEFAULT_SAVE` or `selectPlayerSave`. Compile: the `PlayerSave` type.
 - Double grant of a purchase. The purchase idempotency spec.

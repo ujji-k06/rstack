@@ -19,7 +19,6 @@ const broadcaster = createBroadcaster({
 	},
 	hydrate: (player, state) => net.storeHydrate.fire(player, state),
 });
-// Reflex ignores a repeat start, so a spammed storeStart costs one table lookup.
 net.storeStart.setCallback((player) => broadcaster.start(player));
 store.applyMiddleware(broadcaster.middleware);
 
@@ -27,6 +26,5 @@ const profiles = ProfileStore.New("PlayerData", DEFAULT_SAVE);
 createPlayerData({ store, profiles: RunService.IsStudio() ? profiles.Mock : profiles }).start();
 
 const currency = createCurrency({ store, clock: os.clock });
-// The feature's cooldown drops a spammed collect before it does any work.
 net.currencyCollect.setCallback((player) => currency.collect(tostring(player.UserId)));
 Players.PlayerRemoving.Connect((player) => currency.forget(tostring(player.UserId)));

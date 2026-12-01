@@ -215,12 +215,12 @@ reliable.OnServerEvent:Connect(function(player, buff, inst)
 		if id == 0 then -- storeStart
 			local value
 			if reliable_events[0] then
-				task.spawn(reliable_events[0], player, value)
+				reliable_events[0](player, value)
 			end
 		elseif id == 1 then -- currencyCollect
 			local value
 			if reliable_events[1] then
-				task.spawn(reliable_events[1], player, value)
+				reliable_events[1](player, value)
 			end
 		else
 			error("Unknown event id")

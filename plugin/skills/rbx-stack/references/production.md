@@ -22,14 +22,14 @@ Walk every section before a game ships or a feature lands. Each unchecked item i
 
 ## Server authority and network
 - [ ] Client events carry intents, never values the server owns: no `set*` event, no amount, price or balance field. Template: `currencyCollect` in `net.zap` has no data.
-- [ ] Every field of every client event in `net.zap` is bounded (number ranges, string and array lengths, enums), and none is `unknown`, which Zap passes through unchecked.
-- [ ] Every client event's handler drops repeats before doing any work, sized by the docs' threat-model question: "What happens if this feature is used 1,000+ times per second?" Zap has no throttle. Template: the 5 s cooldown in `collect`, and Reflex ignoring a repeat `start`.
+- [ ] Every field of every client event in `net.zap` is bounded (number ranges, `string.binary` and array lengths, enums), with no maps and no `unknown`, which Zap passes through unchecked. A `string.utf8 (..N)` field caps bytes at 4N, so its handler rechecks `utf8.len`.
+- [ ] Client events use `call: SingleSync`, and each handler drops repeats before any real work, sized by the docs' threat-model question: "What happens if this feature is used 1,000+ times per second?" One Zap packet can carry thousands of copies of an event, and Zap has no throttle. Template: `storeStart` (Reflex ignores a repeat `start`) and `currencyCollect` (the 5 s cooldown in `collect`).
 - [ ] Each handler rechecks state on the server before acting (data loaded, cooldown, price, funds, distance). Template: `collect` in `src/server/features/currency/index.ts`.
 - [ ] `Touched` and `ProximityPrompt` handlers recheck range and rate on the server: exploiters can fire them at any range or frequency.
 - [ ] The server never waits on a client: no `RemoteFunction:InvokeClient`, which yields forever if the client never returns.
 - [ ] Game logic lives under `src/server` (ServerScriptService), and `src/shared` holds slices, selectors and types. The docs say never to put logic in ReplicatedStorage or Workspace.
 - [ ] Every broadcast slice is public, or `createBroadcaster` filters it per player in `beforeDispatch` and `beforeHydrate` with a spec for the filter. Template: `src/server/main.server.ts` broadcasts every shared slice whole, which holds only while all of it is public.
-- [ ] Grep `fireAll` and `FireAllClients`: each call sends only what every player may see.
+- [ ] Grep `fireAll`, `fireExcept`, `fireList`, `fireSet` and `FireAllClients`: each call sends only what its recipients may see.
 - [ ] Events with `type: Unreliable` carry only data that can be lost, under 1,000 bytes per message.
 - [ ] Round and game loops are explicit state machines in a slice (a status field plus actions), so specs can drive them.
 - [ ] `RunService.IsStudio()` only swaps in fakes and never skips a check that runs live. Template: the `.Mock` swap in `src/server/main.server.ts`.
@@ -39,7 +39,7 @@ Walk every section before a game ships or a feature lands. Each unchecked item i
 - [ ] Studio runs `profiles.Mock`, and nothing else touches `DataStoreService`. Template: `src/server/main.server.ts`.
 - [ ] Every persisted field is in `PlayerSave` and `DEFAULT_SAVE` (`src/shared/save.ts`) and in `selectPlayerSave` (`src/server/data/index.ts`).
 - [ ] Nothing writes `profile.Data` directly. The mirror in `src/server/data/index.ts` replaces it with `selectPlayerSave` on every store change, so a field kept outside the slices is lost, a PurchaseId list included.
-- [ ] Loaded data passes a `t` schema check before `store.loadPlayerSave`. The template has none yet.
+- [ ] Loaded data passes a schema check before `store.loadPlayerSave`. The template has none yet, and it dropped `@rbxts/t` along with Remo.
 - [ ] A change that renames, removes or retypes a save field bumps a version field and ships a migration with a spec; `profile.Reconcile()` only fills missing keys. The template has no version field yet.
 - [ ] Data saves on autosave, on leave and at shutdown. ProfileStore autosaves (every 300 s by default) and binds its own `BindToClose`, and the template ends the session on `PlayerRemoving`. Any other DataStore write needs its own `BindToClose`, which gets 30 s.
 - [ ] Code that must save now (receipts, trades) calls `store.flush()` first: Reflex notifies subscribers on the next Heartbeat, so the profile mirror lags a frame.

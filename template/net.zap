@@ -5,12 +5,16 @@ opt client_output = "src/client/net.luau"
 opt typescript = true
 opt casing = "camelCase"
 
+-- Client events are SingleSync. One packet can carry thousands of copies of an
+-- event, and a sync callback costs a plain call per copy where an async one spawns
+-- a thread, so their handlers must never yield or error, and drop repeats first.
+
 -- Reflex sync: the client asks once, then the server sends state and actions.
 -- Only server events may carry unknown, because Zap passes it through unchecked.
 event storeStart = {
 	from: Client,
 	type: Reliable,
-	call: SingleAsync,
+	call: SingleSync,
 }
 
 event storeDispatch = {
@@ -31,5 +35,5 @@ event storeHydrate = {
 event currencyCollect = {
 	from: Client,
 	type: Reliable,
-	call: SingleAsync,
+	call: SingleSync,
 }

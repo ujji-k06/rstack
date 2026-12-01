@@ -6,7 +6,7 @@ Takes a feature that already works and makes it production quality. Publishing t
 2. Walk `../rbx-stack/references/production.md` for this system only. Write a table in your reply: each item that applies, marked done (with the file and line), gap, or n/a (with the reason).
 3. Close the gaps, in this order:
    1. Data loss: save schema check, a version field with a migration for any changed field, flush before any save that matters, cleanup on leave.
-   2. Cheating: intent-only events with bounded Zap types, handlers that drop repeats, and server rechecks of every rule.
+   2. Cheating: intent-only `SingleSync` client events with bounded Zap types, handlers that drop repeats, and server rechecks of every rule.
    3. Leaks: a privacy filter if the slice holds per-player data other players must not see.
    4. Money: ProcessReceipt idempotency by `PurchaseId`, and PolicyService for paid random items.
    5. Player experience: loading, error and press feedback, gamepad selection, reduced motion, filtered player text.
