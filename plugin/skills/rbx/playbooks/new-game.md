@@ -7,7 +7,7 @@
 5. Prove the template works on this machine before changing it: rbx-verify Launch, Doctor, Evidence and Drive, unchanged. A failure here is an environment problem; fix it first.
 6. Decide what happens to the `currency` reference feature and record it under Decisions:
    - **Reshape** (the usual case when the game has one currency): build it as feature 1 with `feature.md`, renaming the three `currency` folders, the spec and the save field.
-   - **Delete**, only once another per-player slice exists (`src/server/data/index.ts` needs one to load saves into): remove its slice from `shared/store`, its field from `shared/save.ts` and `selectPlayerSave`, its remote, its wiring in both roots and `app.tsx`, and its spec.
+   - **Delete**, only once another per-player slice exists (`src/server/data/index.ts` needs one to load saves into): remove its slice from `shared/store`, its field from `shared/save.ts` and `selectPlayerSave`, its event in `net.zap`, its wiring in both roots and `app.tsx`, and its spec.
    - **Keep**: nothing to do.
 7. Build the first three features with `feature.md`, one at a time, verifying and committing each before starting the next.
 8. Send the whole game to the `rstack:rbx-reviewer` agent and fix its critical items. Anything left open goes under Unverified or Decisions in GAME.md.

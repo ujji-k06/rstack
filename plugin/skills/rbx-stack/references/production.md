@@ -20,18 +20,17 @@ Walk every section before a game ships or a feature lands. Each unchecked item i
 - [ ] Colours and fonts come from `theme` in `src/client/ui/index.ts`. Grep features for `Color3.fromRGB` and `new Font(`.
 - [ ] Text uses `TextSize`, not `TextScaled`, so `GuiService.PreferredTextSize` can enlarge it (scaled text ignores the setting).
 
-## Server authority and remotes
-- [ ] Remotes carry intents, never values the server owns: no `set*` remote, no amount, price or balance argument. Template: `currency.collect` in `src/shared/remotes.ts` takes no arguments.
-- [ ] Every argument of every `remote<Server, [...]>` has a `t` validator, and the validators have a spec. Remo types validators as optional, so read `src/shared/remotes.ts` instead of trusting the compiler.
-- [ ] Every client-to-server remote has `throttleMiddleware`, sized by the docs' threat-model question: "What happens if this feature is used 1,000+ times per second?" Template: `collect` at 0.5 s.
-- [ ] No throttled async remote (`.returns`) depends on its arguments: Remo's throttle resolves with the sender's previous result whatever they pass.
+## Server authority and network
+- [ ] Client events carry intents, never values the server owns: no `set*` event, no amount, price or balance field. Template: `currencyCollect` in `net.zap` has no data.
+- [ ] Every field of every client event in `net.zap` is bounded (number ranges, string and array lengths, enums), and none is `unknown`, which Zap passes through unchecked.
+- [ ] Every client event's handler drops repeats before doing any work, sized by the docs' threat-model question: "What happens if this feature is used 1,000+ times per second?" Zap has no throttle. Template: the 5 s cooldown in `collect`, and Reflex ignoring a repeat `start`.
 - [ ] Each handler rechecks state on the server before acting (data loaded, cooldown, price, funds, distance). Template: `collect` in `src/server/features/currency/index.ts`.
 - [ ] `Touched` and `ProximityPrompt` handlers recheck range and rate on the server: exploiters can fire them at any range or frequency.
-- [ ] The server never waits on a client: no `RemoteFunction:InvokeClient` and no Remo `request(player)`. Remo marks `request(player)` deprecated as unsafe, and with `InvokeClient` the server yields forever if the client never returns.
+- [ ] The server never waits on a client: no `RemoteFunction:InvokeClient`, which yields forever if the client never returns.
 - [ ] Game logic lives under `src/server` (ServerScriptService), and `src/shared` holds slices, selectors and types. The docs say never to put logic in ReplicatedStorage or Workspace.
 - [ ] Every broadcast slice is public, or `createBroadcaster` filters it per player in `beforeDispatch` and `beforeHydrate` with a spec for the filter. Template: `src/server/main.server.ts` broadcasts every shared slice whole, which holds only while all of it is public.
 - [ ] Grep `fireAll` and `FireAllClients`: each call sends only what every player may see.
-- [ ] Remotes marked `.unreliable()` carry only data that can be lost, under 1,000 bytes per message.
+- [ ] Events with `type: Unreliable` carry only data that can be lost, under 1,000 bytes per message.
 - [ ] Round and game loops are explicit state machines in a slice (a status field plus actions), so specs can drive them.
 - [ ] `RunService.IsStudio()` only swaps in fakes and never skips a check that runs live. Template: the `.Mock` swap in `src/server/main.server.ts`.
 

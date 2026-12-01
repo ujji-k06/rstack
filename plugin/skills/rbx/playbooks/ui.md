@@ -2,7 +2,7 @@
 
 For a new screen, menu, HUD element or modal, or for fixing how existing UI looks, fits or navigates. Read `../rbx-stack/references/ui.md` first: it holds the layers, the menu and Back code, the screen regions and the text rules.
 
-1. Write the surface down: its kind (HUD element, menu, modal or toast), the player's job there in one line, the data it reads (selectors), the intents it sends (remotes), and every state it can be in (loading, empty, error, normal, waiting on the server).
+1. Write the surface down: its kind (HUD element, menu, modal or toast), the player's job there in one line, the data it reads (selectors), the intents it sends (events), and every state it can be in (loading, empty, error, normal, waiting on the server).
 2. Plan it in text before code: the Layer and displayOrder; where it sits relative to the top bar, the touch controls and the player's thumbs; a tree of stacks with rem sizes; the one primary action. For a menu, how it opens (a HUD button) and how it closes (a Close button and ButtonB).
 3. If it's a menu and `src/client/store.ts` has no `menu` slice yet, add the menu slice, `navigation.ts` and the `app.tsx` wiring from the reference. Otherwise add the new name to `MenuName`.
 4. Build it in `src/client/features/<name>/index.tsx`:

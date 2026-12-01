@@ -2,7 +2,7 @@
 
 One line each, plus what enforces it. Cite them by name in your reply when one shaped a decision.
 
-1. **Server decides, client asks.** Remotes carry intents, never outcomes. Enforced by the intent-only remotes in `shared/remotes.ts` and by review.
+1. **Server decides, client asks.** Client events carry intents, never outcomes. Enforced by the intent-only events in `net.zap` and by review.
 2. **Terse state, derived views.** Store the minimum and derive the rest with selectors. Enforced by review, and by specs on selectors that carry rules.
 3. **Features meet at their index.** A feature imports another only through its `index`, and only the composition roots wire features together. Enforced by ESLint `no-restricted-imports`.
 4. **Inject what varies.** Store, clock, random and profile store come in as dependencies, and those are the only things a spec fakes. Enforced by the lint ban on `jest.mock`.

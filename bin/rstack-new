@@ -12,6 +12,7 @@ mkdir -p "$dir"
 git -C "$rstack" archive HEAD:template | tar -x -C "$dir"
 cd "$dir"
 npm ci --no-audit --no-fund
+rokit install
 git init -q
 while IFS= read -r check; do
 	case $check in '' | '#'*) continue ;; esac

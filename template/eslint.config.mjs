@@ -12,7 +12,8 @@ const featureBoundaries = [
 ];
 
 export default [
-	{ ignores: ["out/", "include/"] },
+	// zap generates src/*/net.d.ts from net.zap.
+	{ ignores: ["out/", "include/", "src/*/net.d.ts"] },
 	js.configs.recommended,
 	...tsPlugin.configs["flat/recommended"],
 	{ plugins: { "roblox-ts": robloxTs }, ...robloxTs.configs.recommended },

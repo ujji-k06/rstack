@@ -1,4 +1,6 @@
 # The Stop hook runs each line; any failure blocks "done".
+# Regenerate the network modules first, so the build never compiles stale ones.
+zap
 npx rbxtsc
 npx eslint src
 rojo-doctor check --all
