@@ -20,7 +20,7 @@ The rstack repo is `git -C "$(readlink -f <this skill's base directory>)" rev-pa
 2. **Scope.** Decide where each lesson belongs:
    - **this game only:** the game's code, its lint config or its GAME.md Decisions
    - **every rstack game:** `template/`, or a skill or agent under `plugin/`
-   - **this machine:** `~/.claude/hooks/memory.py add "[kind] text"` or `~/.claude/MCP-STACK.md`
+   - **this machine:** `~/.claude/hooks/memory.py add --global "[kind] text"` or `~/.claude/MCP-STACK.md`
 3. **Pick the enforcer.** Take the first rung that would have caught it, and say why the rungs above it can't:
    1. a type, or a compile error (roblox-ts or TypeScript)
    2. a lint rule in `eslint.config.mjs`
