@@ -12,6 +12,24 @@ local function verdict(fields)
 	return HttpService:JSONEncode(fields)
 end
 
+local function readStamp()
+	local shared = ReplicatedStorage:FindFirstChild("TS")
+	local stampValue = shared and shared:FindFirstChild("stamp")
+	return if stampValue then stampValue.Value else nil
+end
+
+-- Rojo syncs a moment after npm run test:studio, so give this build's stamp up to 10 s to arrive.
+local stamp = readStamp()
+local deadline = os.clock() + 10
+while stamp ~= EXPECTED_STAMP and os.clock() < deadline do
+	task.wait(0.1)
+	stamp = readStamp()
+end
+if stamp ~= EXPECTED_STAMP then
+	-- Jest would test the old build, so a break-it check's red run would prove nothing.
+	return verdict({ pass = false, stamp = stamp, expectedStamp = EXPECTED_STAMP, error = "Studio still had an older build after 10 s" })
+end
+
 local include = ReplicatedStorage:FindFirstChild("rbxts_include")
 local scope = include and include:FindFirstChild("node_modules") and include.node_modules:FindFirstChild("@rbxts-js")
 local jest = scope and scope:FindFirstChild("Jest")
@@ -19,10 +37,6 @@ local root = ServerScriptService:FindFirstChild("TS")
 if not jest or not root then
 	return verdict({ pass = false, error = "Jest or ServerScriptService.TS missing: is rojo serving test.project.json?" })
 end
-
-local shared = ReplicatedStorage:FindFirstChild("TS")
-local stampValue = shared and shared:FindFirstChild("stamp")
-local stamp = if stampValue then stampValue.Value else nil
 
 -- Studio caches require() for the whole session and Jest loads jest.config with a plain
 -- require, so run against a fresh copy or edits to the config are ignored.

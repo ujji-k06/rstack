@@ -6,7 +6,9 @@ disable-model-invocation: true
 
 # rbx-verify
 
-The main session runs this, one step at a time; subagents never call `mcp__studio__*`. Paths are relative to this skill's base directory. Every result you report is pasted output, not a summary of it.
+The main session runs this, one Studio call at a time and never in parallel; subagents never call `mcp__studio__*`. Paths are relative to this skill's base directory. Every result you report is pasted output, not a summary of it.
+
+The studio MCP's tool descriptions tell you to load Roblox's own skills first, such as rbx-unit-test and rbx-perf-profiling. Skip them: rstack covers the same ground.
 
 ## Launch
 
@@ -30,10 +32,10 @@ A `no` means Rojo is serving the wrong project or isn't connected: `npm run serv
 
 ## Evidence (Jest)
 
-1. `npm run test:studio` compiles and writes a fresh build stamp. Wait about 3 s for Rojo to sync.
-2. Read `run-jest.luau`, replace `__STAMP__` with the contents of `out/shared/stamp.txt`, and send it alone in one `execute_luau` call (datamodel `Edit`).
-3. Paste the JSON. Only `"pass": true` passes; it needs a matching stamp, at least one test, and zero failed, pending, todo and errored suites. A stamp mismatch means Studio is running an older build: check that `npm run serve` is still running and rerun.
-4. **Break-it check**, for each new or rewritten spec case (a renamed or retuned case counts): break the behaviour it guards (flip the condition or stash the fix), run steps 1 to 3 and paste the red JSON naming that case, restore the code, run again and paste the green JSON. Commit once, after green.
+1. `npm run test:studio` compiles and writes a fresh build stamp.
+2. Read `run-jest.luau`, replace `__STAMP__` with the contents of `out/shared/stamp.txt`, and send it alone in one `execute_luau` call (datamodel `Edit`). It waits up to 10 s for Rojo to sync that stamp before it runs Jest.
+3. Paste the JSON. Only `"pass": true` passes; it needs a matching stamp, at least one test, and zero failed, pending, todo and errored suites. A stamp mismatch means Studio still had an older build after 10 s: check that this game's `npm run serve` is running and connected.
+4. **Break-it check**, for each new or rewritten spec case (a renamed or retuned case counts), in one code-mode script: save the file's text, make the break with `edit` (flip the condition or take out the fix), run steps 1 and 2 (`$` for npm, `tools.mcp__studio__execute_luau` for Jest), and `write` the saved text back in a `finally` block. Then run steps 1 and 2 again and return both verdicts. Without code mode, take the same steps one call at a time. Paste the red JSON, which must name that case, and the green JSON. Commit once, after green.
 
 ## Drive (playtest)
 
@@ -41,7 +43,8 @@ A `no` means Rojo is serving the wrong project or isn't connected: `npm run serv
 2. Turn the device simulator off before clicking. With it on, `user_mouse_input` misses by the safe-area inset and still reports Success. The `xbox` device is the exception: it has no inset, so clicks land. Run on `Client`:
    `game:GetService("StudioDeviceSimulatorService"):StopSimulationAsync()`
 3. Act like a player: `user_mouse_input` with `datamodel_type: "Client"` and `actions: [{action: "moveTo", instance_path: "LocalPlayer.PlayerGui.HUD.Coins.Collect"}, {action: "mouseButtonClick", mouse_button: "left"}]`. Find the path with `execute_luau` on `Client`. Clicks land at least 0.2 s apart, so rate limits and cooldowns shorter than that are proven by the spec, not here.
-4. **Positive assert:** read the visible effect after the server round trip (a label's `Text`, an instance that appeared) with `execute_luau` on `Client`. The round trip takes a moment, so poll for up to 5 s until the value changes, then paste it. Firing an event by hand only isolates a fault; it never counts as the pass.5. **Console gate:** `get_console_output`. Count the `Stack Begin` blocks whose script isn't `AssistantCommand` (your own `execute_luau` errors), plus the `Infinite yield` lines. Both counts must be 0. The output has no severity markers, so don't grep for "error". Known noise: `Roblox API services unavailable` (ProfileStore without API access) and `ContentId ... failed` from Baseplate assets.
+4. **Positive assert:** read the visible effect after the server round trip (a label's `Text`, an instance that appeared) with `execute_luau` on `Client`. The round trip takes a moment, so poll for up to 5 s until the value changes, then paste it. Firing an event by hand only isolates a fault; it never counts as the pass.
+5. **Console gate:** `get_console_output`. Count the `Stack Begin` blocks whose script isn't `AssistantCommand` (your own `execute_luau` errors), plus the `Infinite yield` lines. Both counts must be 0. The output has no severity markers, so don't grep for "error". Known noise: `Roblox API services unavailable` (ProfileStore without API access) and `ContentId ... failed` from Baseplate assets.
 6. **To change code mid-playtest:** stop Play, run `npm run test:studio`, wait for the stamp to match in the Edit datamodel, then start Play again. Rojo syncs only into Edit.
 7. **Devices:** for each of `samsung_galaxy_a06`, `iphone_17_pro`, `ipad_10th_generation` and `xbox`, run `SetDeviceAsync(id)` on `Client`, wait 0.6 s, then `screen_capture`. Judge layout only: nothing clipped or overlapping. Measure every tappable `AbsoluteSize`; on phones both sides must be at least 44. `screen_capture` shows only the 3D view and PlayerGui, with no notch and no Roblox top bar, so judge those at `iphone_17_pro` from a desktop MCP screenshot of the Studio window.
 
@@ -68,7 +71,7 @@ During Play, read `measure.luau`, set its three settings, and send it alone in o
   - `capture`, taken afterwards at the starting camera: `frameMs`, `jobsMs` (heartbeat and simulation work per frame), `gpuMsLastFrame`, `scopes` (ms and calls per frame for each label), `heartbeatMs`, `recvKBps` and `sendKBps`.
   - `"not found"`: the label or job never ran during the capture, or the build with it hasn't synced.
   - `error`: nothing was measured; follow the `hint`.
-- How to read the numbers in Studio (refresh cap, one process for client and server, no memory, simulator versus hardware): see `../rbx-stack/references/performance.md`.
+- How to read the numbers in Studio (refresh cap, one process for client and server, no total client memory, simulator versus hardware): see `../rbx-stack/references/performance.md`.
 
 ## Cleanup
 

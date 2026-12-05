@@ -12,7 +12,7 @@ Every path in this skill and its playbooks is relative to this skill's base dire
 ## Every run
 
 1. **Restate.** Open your first reply with the goal in one line and the smallest change that meets it.
-2. **Clear the debt.** Read `GAME.md` if the game exists yet. Each line under "Unverified" is a check that never ran in Studio. Run it through rbx-verify and delete the line once it passes. If Studio is unavailable, say so and keep the line. A line that says it needs a device or a published place stays until the user reports the result.
+2. **Clear the debt.** Each line under "Unverified" in GAME.md, which the game's CLAUDE.md imports, is a check that never ran in Studio. Run the ones Studio can settle now through rbx-verify, and delete each line once it passes. A line that needs a device or a published place stays until the user reports the result, and one that needs code not built yet stays until that code exists. If Studio is unavailable, say so and keep every line.
 3. **Pick a playbook** from `$ARGUMENTS` or the request:
    - `playbooks/new-game.md`: a new game, or a fresh `rstack-new` project whose GAME.md still has the placeholder pitch.
    - `playbooks/feature.md`: anything a player will see or the server will enforce.
@@ -31,7 +31,7 @@ Every path in this skill and its playbooks is relative to this skill's base dire
 
 ## Delegation
 
-- Studio is a single shared instance. Only the main session calls `mcp__studio__*`, one step at a time.
+- Studio is a single shared instance. Only the main session calls `mcp__studio__*`, one call at a time and never in parallel.
 - Subagents are DeepSeek workers run through `ds` from the game folder, so they load its CLAUDE.md: `ds "<brief>"` edits files and `ds scout "<question>"` only reads. One call can run for 15 minutes, so give the shell call a timeout above 900 s. Pass the brief as one argument the shell won't expand, such as a quoted heredoc or an interpolated value: inside double quotes, backticks run as commands.
 - Plan in the main session and hand the writing to workers. Once a feature's data shape is in code (the shared slice, save fields and intent events from feature step 2), commit it, then give its server feature and its client feature to two workers at once. The spec imports the server feature, so brief it after the server worker returns, and keep `parallel` in its brief until you have wired the roots. Mechanical work across about 10 or more files goes the same way. Make a change yourself when its brief would be longer than its diff.
 - A worker's brief starts with `Read <absolute path to worker.md> before anything else.` Then it names the files the worker owns, the data shape, every server rule the code must enforce (a worker checks only what the brief names), the design doc section it implements, if any, and the checks. Scout briefs skip worker.md.
