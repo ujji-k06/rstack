@@ -104,7 +104,9 @@ Each line names what catches it.
 - Package from a new npm scope. Compile: `noRojoData`. Map the scope in `default.project.json` and add it to `typeRoots`.
 - Test-only package shipping in the place. The ship check, for names matching spec or jest only; add others to `globIgnorePaths`.
 - `useSpring` from pretty-react-hooks (removed in 0.7.0), or ripple 0.9 calls such as `to` and `set`. Compile.
+- `useBindingState` or `useBindingListener` from pretty-react-hooks, which crash the UI on mount. Lint: `no-restricted-imports`.
 - `StartSessionAsync` without its timer and `pcall`. Nothing: passing `Cancel` turns off ProfileStore's 120 s limit and a MessagingService error throws, so either one strands the player with no data and no kick. Studio's Mock ignores `Cancel`, so a playtest can't show it.
+- `setTimeout` and `task.delay` given milliseconds. Nothing: both take seconds.
 - @rbxts-ui/components installed. Nothing: its `*` peer range hides the ripple clash, so remember it.
 - `@rbxts-ui` imported outside `client/ui`. Nothing: remember it.
 - RemProvider without `minimumRem` and `maximumRem`, or a tap target under 44 px. rbx-verify device screenshots.

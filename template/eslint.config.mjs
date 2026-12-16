@@ -10,6 +10,14 @@ const featureBoundaries = [
 	{ group: ["../*"], message: "Leave a feature through an absolute path to another feature's index." },
 	{ group: ["*/features/*/*"], message: "Import the feature's index, not its internals." },
 ];
+// pretty-react-hooks 0.7.0's binding hooks read React internals that @rbxts/react 17.3.13 changed. Given a plain
+// binding they crash the whole UI on mount, and only a Play run shows it.
+const bindingHooks = {
+	name: "@rbxts/pretty-react-hooks",
+	importNames: ["useBindingState", "useBindingListener"],
+	message:
+		"They crash on mount under @rbxts/react 17.3.13: derive values with binding.map or joinBindings, and keep ones that change rarely in useState.",
+};
 
 export default [
 	// zap generates src/*/net.d.ts from net.zap.
@@ -31,12 +39,17 @@ export default [
 		rules: { "prettier/prettier": "warn" },
 	},
 	{
-		// Features are flat folders. Other code reaches one only through its index.
+		files: ["src/client/**"],
+		rules: { "no-restricted-imports": ["error", { paths: [bindingHooks] }] },
+	},
+	{
+		// Features are flat folders. Other code reaches one only through its index. The binding hooks entry repeats the
+		// one above, because this block's setting replaces it.
 		files: ["src/*/features/**"],
 		rules: {
 			"no-restricted-imports": [
 				"error",
-				{ patterns: featureBoundaries },
+				{ paths: [bindingHooks], patterns: featureBoundaries },
 			],
 		},
 	},
