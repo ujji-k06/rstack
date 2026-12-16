@@ -35,7 +35,7 @@ Walk every section before a game ships or a feature lands. Each unchecked item i
 - [ ] `RunService.IsStudio()` only swaps in fakes and never skips a check that runs live. Template: the `.Mock` swap in `src/server/main.server.ts`.
 
 ## Data and saving
-- [ ] Each player has one session-locked ProfileStore session: `StartSessionAsync` cancelled if the player leaves, a kick when loading fails, a kick on `OnSessionEnd`. Template: `src/server/data/index.ts`.
+- [ ] Each player has one session-locked ProfileStore session: `StartSessionAsync` cancelled if the player leaves, a kick when loading fails, throws or takes 120 s, a kick on `OnSessionEnd`. Template: `src/server/data/index.ts`.
 - [ ] Studio runs `profiles.Mock`, and nothing else touches `DataStoreService`. Template: `src/server/main.server.ts`.
 - [ ] Every persisted field is in `PlayerSave` and `DEFAULT_SAVE` (`src/shared/save.ts`) and in `selectPlayerSave` (`src/server/data/index.ts`).
 - [ ] Nothing writes `profile.Data` directly. The mirror in `src/server/data/index.ts` replaces it with `selectPlayerSave` on every store change, so a field kept outside the slices is lost, a PurchaseId list included.

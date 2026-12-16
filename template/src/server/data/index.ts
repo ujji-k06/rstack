@@ -17,16 +17,29 @@ export interface PlayerDataDeps {
 	readonly profiles: Pick<Store<PlayerSave>, "StartSessionAsync">;
 }
 
+/** Seconds. */
+const LOAD_TIMEOUT = 120;
+const LOAD_FAILED = "Your data failed to load. Please rejoin.";
+
 /** Opens a session-locked profile per player, mirrors it into the store, and writes store changes back. */
 export function createPlayerData({ store, profiles }: PlayerDataDeps) {
 	const sessions = new Map<Player, Profile<PlayerSave>>();
 
 	function load(player: Player) {
-		const profile = profiles.StartSessionAsync(`Player_${player.UserId}`, {
-			Cancel: () => player.Parent !== Players,
-		}) as Profile<PlayerSave> | undefined;
+		// ProfileStore stops timing a load out once Cancel is passed, and it lets MessagingService errors through. Without
+		// the timer and the pcall, either one leaves the player in the game with no data.
+		let settled = false;
+		task.delay(LOAD_TIMEOUT, () => {
+			if (!settled) player.Kick(LOAD_FAILED);
+		});
+		const [ok, result] = pcall(() =>
+			profiles.StartSessionAsync(`Player_${player.UserId}`, { Cancel: () => player.Parent !== Players }),
+		);
+		settled = true;
+		if (!ok) warn(result);
+		const profile = ok ? (result as Profile<PlayerSave> | undefined) : undefined;
 		if (!profile) {
-			if (player.Parent === Players) player.Kick("Your data failed to load. Please rejoin.");
+			if (player.Parent === Players) player.Kick(LOAD_FAILED);
 			return;
 		}
 		if (player.Parent !== Players) return profile.EndSession();

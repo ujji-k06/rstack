@@ -66,7 +66,7 @@ Adding feature `<name>`:
 
 ## Data (ProfileStore)
 - `createPlayerData({ store, profiles })` (`src/server/data/index.ts`) is the only code that touches profiles. `main.server.ts` passes `profiles.Mock` when `RunService.IsStudio()`; Mock data lives in a fake DataStore that is forgotten at shutdown.
-- On join: `StartSessionAsync` (cancelled if the player leaves), `AddUserId`, `Reconcile()`, `store.loadPlayerSave(userId, profile.Data)`, then a subscription to `selectPlayerSave(userId)` that assigns `profile.Data = save`.
+- On join: `StartSessionAsync` (cancelled if the player leaves; a timer kicks after 120 s), `AddUserId`, `Reconcile()`, `store.loadPlayerSave(userId, profile.Data)`, then a subscription to `selectPlayerSave(userId)` that assigns `profile.Data = save`.
 - The store is the source of truth and replaces `profile.Data` whole whenever the save selector changes. Never write `profile.Data` anywhere else: anything persisted, a purchase log included, is slice state that `selectPlayerSave` returns.
 - `Reconcile()` only fills missing keys from `DEFAULT_SAVE`. A rename or type change needs a migration, and a migration gets a spec.
 - A failed load kicks ("Your data failed to load"). `OnSessionEnd` unsubscribes, dispatches `unloadPlayer` and kicks ("opened on another server"). `PlayerRemoving` calls `EndSession`.
@@ -104,6 +104,7 @@ Each line names what catches it.
 - Package from a new npm scope. Compile: `noRojoData`. Map the scope in `default.project.json` and add it to `typeRoots`.
 - Test-only package shipping in the place. The ship check, for names matching spec or jest only; add others to `globIgnorePaths`.
 - `useSpring` from pretty-react-hooks (removed in 0.7.0), or ripple 0.9 calls such as `to` and `set`. Compile.
+- `StartSessionAsync` without its timer and `pcall`. Nothing: passing `Cancel` turns off ProfileStore's 120 s limit and a MessagingService error throws, so either one strands the player with no data and no kick. Studio's Mock ignores `Cancel`, so a playtest can't show it.
 - @rbxts-ui/components installed. Nothing: its `*` peer range hides the ripple clash, so remember it.
 - `@rbxts-ui` imported outside `client/ui`. Nothing: remember it.
 - RemProvider without `minimumRem` and `maximumRem`, or a tap target under 44 px. rbx-verify device screenshots.
