@@ -1,7 +1,6 @@
 ---
 name: rbx
-description: Runs rstack playbooks (new game, feature, bug fix, finalize, UI, performance) for roblox-ts games.
-disable-model-invocation: true
+description: Runs rstack's playbooks for a roblox-ts game built from the rstack template, for a new game, a feature, a bug fix, finalizing a system, UI or performance work. Use for game code work in an rstack game, or when the user names /rstack:rbx.
 argument-hint: "[new-game | feature | bug-fix | finalize | ui | perf] <what>"
 ---
 
@@ -23,11 +22,12 @@ Every path in this skill and its playbooks is relative to this skill's base dire
    - None fits (a question, a rename, a config tweak): answer or do it directly under the canon, then verify as rbx-verify says.
 4. **Copy the playbook's steps into the todo list word for word** (into your first reply, numbered, if you have no todo tool) and work them in order. Don't merge or skip steps; if one doesn't apply, mark it done with the reason.
 5. **Read before you write.** Load the `rbx-stack` skill (or read `../rbx-stack/SKILL.md`) before touching code, and read `../rbx-verify/SKILL.md` before the first check in Studio. Read `principles.md` once per session.
-6. **End with the playbook's Reply spec**, and name each principle that shaped a decision.
+6. **Keep GAME.md short.** CLAUDE.md imports it into every session and every worker reads it. When you update it, keep the newest 15 Decisions and any older one that still sets a rule for the code or for agents, and move the rest, word for word and newest first, to a `## Log` section at the end of `docs/decisions.md`, which you create if it's missing. Give an entry you write in Now, Gaps or Unverified two sentences at most, with the detail in the spec or plan it cites. If `wc -c GAME.md` still shows more than 30 KB, offer the trim as a task of its own in your reply.
+7. **End with the playbook's Reply spec**, and name each principle that shaped a decision.
 
 ## Machine-local parts
 
-`rstack-new` and `ds` on PATH and the Stop hook that runs `.claude/verify` live outside this plugin, in `~/.local/bin` and `~/.claude`. If the Stop hook is missing, run every line of `.claude/verify` yourself before you call work done. If `ds` is missing, give the same briefs to your harness's own subagents. The Stop hook checks the folder the session is in, plus files changed through Edit and Write; it can't see edits from `ds` or the shell. So `cd` into the game folder in a shell call of its own before any other work.
+`rstack-new`, `studio-up` and `ds` on PATH and the Stop hook that runs `.claude/verify` live outside this plugin, in `~/.local/bin` and `~/.claude`. `.claude/verify` is executable and stops at its first failure, while the Stop hook runs each of its lines. If the Stop hook is missing, run `.claude/verify` yourself before you call work done. If `ds` is missing, give the same briefs to your harness's own subagents. The Stop hook checks the folder the session is in, plus files changed through Edit and Write; it can't see edits from `ds` or the shell. So `cd` into the game folder in a shell call of its own before any other work.
 
 ## Delegation
 
@@ -38,3 +38,4 @@ Every path in this skill and its playbooks is relative to this skill's base dire
 - Workers that run at the same time share one working tree. Give each its own files, put `parallel` in every brief, and run `.claude/verify` yourself after the last one returns.
 - You own the result. Read each worker's diff yourself before you verify or commit it.
 - A non-trivial diff goes to the `rstack:rbx-reviewer` agent before Studio verification (the playbooks say where). It reads the canon and the production checklist itself. Fix its critical items before committing, and paste its report verbatim.
+- Studio serves one folder at a time. When other sessions or Workflow agents work in git worktrees, they build and lint there, and their branches reach Studio only once merged into main, which the main session serves and verifies. Merge your own agents' branches once their checks pass, and another session's only when the user asks. Run one `npm run serve` at a time, since the system has killed serves when memory ran low. Once a worktree's branch is merged, remove the worktree with `git worktree remove <path>` from outside it, then delete the branch.

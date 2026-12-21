@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Usage: studio-up [-n] [-w workspace] [place.rbxl]
+# Opens a place in Roblox Studio through Vinegar, started by Hyprland so that Studio outlives the agent
+# session that asked for it. The place defaults to the one .rbxl in the current folder. -w focuses that
+# workspace first, and -n prints the commands instead of running them.
+set -euo pipefail
+dry='' ws=''
+while getopts nw: o; do
+	case $o in
+	n) dry=1 ;;
+	w) ws=$OPTARG ;;
+	*) echo 'usage: studio-up [-n] [-w workspace] [place.rbxl]' >&2; exit 2 ;;
+	esac
+done
+shift $((OPTIND - 1))
+if [ $# -gt 0 ]; then
+	place=$1
+else
+	shopt -s nullglob
+	found=(*.rbxl)
+	[ ${#found[@]} -eq 1 ] || { echo "studio-up: name the place; this folder has ${#found[@]} .rbxl files" >&2; exit 2; }
+	place=${found[0]}
+fi
+place=$(readlink -f -- "$place")
+[ -f "$place" ] || { echo "studio-up: no such place: $place" >&2; exit 1; }
+case $place in *[\'\"\\]*) echo "studio-up: the place's path can't contain quotes or backslashes" >&2; exit 2 ;; esac
+case $ws in *[!0-9]*) echo "studio-up: -w takes a workspace number" >&2; exit 2 ;; esac
+if pgrep -f '[R]obloxStudioBeta.exe' >/dev/null; then
+	echo "studio-up: Studio is already running. Open the place from its window, or ask the user before closing Studio, which may hold unsaved work." >&2
+	exit 1
+fi
+run() { if [ -n "$dry" ]; then printf '%q ' "$@"; echo; else "$@"; fi; }
+hypr() {
+	if [ -n "$dry" ]; then printf 'hyprctl dispatch %q\n' "$1"; return; fi
+	local out
+	out=$(hyprctl dispatch "$1") || true
+	[ "$out" = ok ] || { echo "studio-up: hyprctl dispatch $1: $out" >&2; exit 1; }
+}
+# With Studio closed, a lock beside the place is left over from a crash or a kill.
+[ ! -e "$place.lock" ] || run rm -f -- "$place.lock"
+# Agent shells lack the signature or hold a stale one, so take the newest instance.
+hypr_dir=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/hypr
+HYPRLAND_INSTANCE_SIGNATURE=$(ls -t "$hypr_dir" 2>/dev/null | head -n 1)
+[ -n "$HYPRLAND_INSTANCE_SIGNATURE" ] || { echo "studio-up: no Hyprland instance under $hypr_dir" >&2; exit 1; }
+export HYPRLAND_INSTANCE_SIGNATURE
+[ -z "$ws" ] || hypr "hl.dsp.focus({ workspace = \"$ws\" })"
+hypr "hl.dsp.exec_cmd(\"flatpak run org.vinegarhq.Vinegar run '$place'\")"
+echo "studio-up: opening $place. Studio registers with the MCP 30 to 90 s after the place opens."

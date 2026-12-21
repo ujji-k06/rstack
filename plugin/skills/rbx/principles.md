@@ -11,4 +11,4 @@ One line each, plus what enforces it. Cite them by name in your reply when one s
 7. **Lessons become lint, types or specs before prose.** If a mistake can recur, make the toolchain catch it. Enforced by review.
 8. **Phone first.** rem sizing, 44 px touch targets, safe areas and gamepad selection. Enforced by `touch()` and the rbx-verify device screenshots.
 9. **Smallest change that works.** Delete before adding, and reuse before writing. Enforced by review.
-10. **Write it down.** GAME.md holds the pitch, the features, unverified checks and decisions. Enforced by the router's second step.
+10. **Write it down, briefly.** GAME.md holds the pitch, the features, unverified checks and decisions. Every session and every worker reads it, so it aims for under 30 KB, with older Decisions in `docs/decisions.md`. Enforced by the router's second and sixth steps.

@@ -112,6 +112,7 @@ Each line names what catches it.
 - RemProvider without `minimumRem` and `maximumRem`, or a tap target under 44 px. rbx-verify device screenshots.
 - Stack `spacing` or `padding` passed in rem units. rbx-verify device screenshots.
 - A conditionally rendered stack child reappears at the end of the row (LayoutOrder ties). Toggle `visible`, or set `layoutOrder` on every child.
+- A child React adds after its parent's first render is parented last, and children added together can come out reversed, so at equal `ZIndex` a late plate can cover its own label. Nothing: give overlapping siblings their own `ZIndex`.
 - Empty broadcast batch (reflex#31). Nothing: keep the `size() > 0` guard.
 - Per-player data reaching other clients. The privacy filter spec.
 - Unmemoised table selector. Reflex's Studio warning.

@@ -25,6 +25,7 @@ Staying under these keeps phones on graphics quality 10. Above them, Roblox lowe
 - `views` are sampled first; everything under `capture` comes from the starting camera afterwards, so it isn't per view.
 - CPU work far above `gpuMsLastFrame` means CPU-bound (scripts or physics); the reverse means too much is being drawn. A GPU time close to the CPU time doesn't prove GPU-bound (Roblox's rbx-perf-profiling skill).
 - Studio can't measure client memory: `Stats` reports the whole editor, the same from both datamodels. Read it on a device in the Developer Console (F9).
+- EditableImage and EditableMesh share one client memory budget, about 75 MB in Studio's Play mode and less as Studio's own memory grows. Past it, creating one fails (`Failed to create empty EditableMesh ... memory budget limits`), so keep editable art small and upload anything static.
 
 ## Render levers
 

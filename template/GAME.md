@@ -13,4 +13,4 @@ Core loop: what the player does every 30 seconds, and why they come back tomorro
 <!-- Known problems not fixed yet: production checklist items not built, and problems measured but not fixed. "<item> (<where>, <number if measured>)". -->
 
 ## Decisions
-<!-- Newest first: "YYYY-MM-DD: decision, because reason." -->
+<!-- Newest first: "YYYY-MM-DD: decision, because reason." Keep the newest 15, and older ones that still set a rule; move the rest to the Log in docs/decisions.md. -->

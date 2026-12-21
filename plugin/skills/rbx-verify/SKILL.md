@@ -1,7 +1,6 @@
 ---
 name: rbx-verify
-description: Proves an rstack change in Studio (Jest run, playtest).
-disable-model-invocation: true
+description: Proves an rstack change in Roblox Studio with Jest runs against the build stamp, playtests, UI audits and performance measurements. Use before calling Studio-facing work done in an rstack game, or when the user names /rstack:rbx-verify.
 ---
 
 # rbx-verify
@@ -13,7 +12,7 @@ The studio MCP's tool descriptions tell you to load Roblox's own skills first, s
 ## Launch
 
 1. `mcp__studio__list_roblox_studios`. Studio takes 30 to 90 s to register after a place opens, so retry for up to 90 s. Keep the `id` for every later call.
-2. Still `[]`: ask the user to open Studio on a Baseplate with Assistant's MCP server enabled, or open it yourself with the desktop MCP if you have it (this machine runs Studio under Vinegar: `~/.claude/CLAUDE.md` has the launch command and `~/.claude/MCP-STACK.md` the connection fixes). If Studio stays closed, paste the `[]`, add `unverified: <check> (Studio closed)` to GAME.md, and don't claim the work is done.
+2. Still `[]`: open the game's place yourself with `studio-up` from the game folder (it finds the folder's one `.rbxl`, and `-w <n>` puts Studio on workspace n), or ask the user to open Studio with Assistant's MCP server enabled. `~/.claude/MCP-STACK.md` has the connection fixes. A Claude Code session started earlier that is still open holds the Studio connection, and this one then stays at `[]`: do the Studio work there, or ask the user to close it and then run `/mcp` here to reconnect `studio`. If Studio stays closed, paste the `[]`, add `unverified: <check> (Studio closed)` to GAME.md, and don't claim the work is done.
 3. In the game folder, start `npm run serve` in the background and leave it running. Studio's Rojo plugin offers Connect for `localhost:34872`: click it, and accept the sync prompt if one appears. If nothing pops up, open the Rojo panel from the Plugins tab (in a narrow window it sits under the ⋮ overflow menu). A "WebSocket error" box in the panel is left over from an earlier serve: click Okay, then Connect. An "Auto Recovery File Found" dialog blocks Studio until you dismiss it. Code reaches an open place only through `rojo serve`. `rojo build` over the `.rbxl` discards whatever was edited in Studio, so back the place up first. Only one game can serve on that port, and Studio holds one project at a time; if the serve output says the address is in use, another game is serving. Stop that serve, or run `npm run serve -- --port 34873` and enter that port in the Rojo panel. The stamp checks in Evidence and Drive fail until this game's serve is the one connected.
 
 ## Doctor (once per session)
@@ -42,7 +41,7 @@ A `no` means Rojo is serving the wrong project or isn't connected: `npm run serv
 1. Check Studio runs the current build: `ReplicatedStorage.TS.stamp.Value` (Edit datamodel) must equal `out/shared/stamp.txt`. Then `start_stop_play` with `is_start: true` and `get_studio_state`; `Client` and `Server` datamodels should be listed.
 2. Turn the device simulator off before clicking. With it on, `user_mouse_input` misses by the safe-area inset and still reports Success. The `xbox` device is the exception: it has no inset, so clicks land. Run on `Client`:
    `game:GetService("StudioDeviceSimulatorService"):StopSimulationAsync()`
-3. Act like a player: `user_mouse_input` with `datamodel_type: "Client"` and `actions: [{action: "moveTo", instance_path: "LocalPlayer.PlayerGui.HUD.Coins.Collect"}, {action: "mouseButtonClick", mouse_button: "left"}]`. Find the path with `execute_luau` on `Client`. Clicks land at least 0.2 s apart, so rate limits and cooldowns shorter than that are proven by the spec, not here.
+3. Act like a player: `user_mouse_input` with `datamodel_type: "Client"` and `actions: [{action: "moveTo", instance_path: "LocalPlayer.PlayerGui.HUD.Coins.Collect"}, {action: "mouseButtonClick", mouse_button: "left"}]`. Find the path with `execute_luau` on `Client`. Clicks land at least 0.2 s apart, so rate limits and cooldowns shorter than that are proven by the spec, not here. If a click reports Success and the button didn't fire, send `moveTo`, a 400 ms `wait`, `mouseButtonDown`, a 120 ms `wait` and `mouseButtonUp` instead, and aim with `instance_path`, since raw x/y can land tens of pixels off.
 4. **Positive assert:** read the visible effect after the server round trip (a label's `Text`, an instance that appeared) with `execute_luau` on `Client`. The round trip takes a moment, so poll for up to 5 s until the value changes, then paste it. Firing an event by hand only isolates a fault; it never counts as the pass.
 5. **Console gate:** `get_console_output`. Count the `Stack Begin` blocks whose script isn't `AssistantCommand` (your own `execute_luau` errors), plus the `Infinite yield` lines. Both counts must be 0. The output has no severity markers, so don't grep for "error". Known noise: `Roblox API services unavailable` (ProfileStore without API access) and `ContentId ... failed` from Baseplate assets.
 6. **To change code mid-playtest:** stop Play, run `npm run test:studio`, wait for the stamp to match in the Edit datamodel, then start Play again. Rojo syncs only into Edit.
@@ -87,3 +86,10 @@ Before publishing a place, stop `npm run serve`, run `rojo serve default.project
 - With `IgnoreGuiInset`, `AbsolutePosition` is measured from below the top bar, so a HUD near the top shows a negative Y. That is normal.
 - Studio caches `require()` for the whole session. `run-jest.luau` runs Jest against a fresh copy of `jest.config` for that reason. Jest reloads the specs and the code under test on every run.
 - Each spec file gets its own copy of roblox-ts's RuntimeLib. `src/server/jest.setup.ts` clears the previous copy's `_G` registrations, or the second file fails with "multiple TS runtimes".
+- `screen_capture` ignores `camera_position` during Play, because the game sets the camera every frame. Bind a late render step that sets `workspace.CurrentCamera.CFrame` (`RunService:BindToRenderStep(name, Enum.RenderPriority.Last.Value + 1, fn)`), take the shot, then unbind it.
+- An MCP call that runs past about 120 s loses its result. Keep each Studio call under 100 s, and loop short calls instead.
+- `close_place` waits 60 s on Studio's save prompt, so call `save_place` first.
+- Studio keeps a local mesh or image file it has loaded for the rest of the session. After you regenerate one, give it a new file name, or the place keeps showing the old one.
+- `rojo serve` syncs the folder as it is, uncommitted edits included. When two sessions share a folder, a playtest can run the other session's half-done code, so check `git status` before you trust a result.
+- Opening a place built from the project brings up a Lighting Technology Migration, which changes the Lighting values. Connecting Rojo puts most of them back, but set `LightingStyle` and `PrioritizeLightingQuality` by hand from `default.project.json`. Do the same after a change to Lighting in the project file, since live sync doesn't apply it to an open place.
+- If Studio hangs or won't start, call `save_place` if it still answers, and ask the user before you kill it, since it may hold unsaved work. Then run `flatpak kill org.vinegarhq.Vinegar` and `studio-up` again, which clears the stale lock, and dismiss Auto Recovery with Ignore.

@@ -14,7 +14,7 @@ For a new screen, menu, HUD element or modal, or for fixing how existing UI look
    - every state from step 1, and feedback on press
 
    Mount it in `app.tsx`. If the UI needs new server behaviour, build that part with `feature.md`.
-5. Run every line of `.claude/verify` (it is a list of commands, not a script), then send the change to the `rstack:rbx-reviewer` agent and fix its critical items.
+5. Run `.claude/verify`, then send the change to the `rstack:rbx-reviewer` agent and fix its critical items.
 6. In Studio: rbx-verify Launch, then Drive steps 1 to 4. Open it the way a player would and assert what it shows; for UI with no server round trip, assert the visible change itself. Then rbx-verify UI checks: the audit on all four devices for each reachable state, the Back test, and the gamepad selection test. Paste the JSON, and list each screenshot with what it shows. `problemCount` must be 0, or each remaining problem gets a written reason (for example, text over an image backdrop the audit can't read).
 7. Judge the screenshots as a player would: the primary action stands out, nothing important is cut off or hidden behind another layer, text is readable at the phone size, and the HUD doesn't crowd the play area.
 8. Write under Unverified what Studio couldn't show: D-pad navigation between the menu's buttons always needs a real controller, plus any state you couldn't reach in a playtest. One line each, naming the surface. Update GAME.md's feature line, then commit.

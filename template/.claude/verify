@@ -1,8 +1,10 @@
-# The Stop hook runs each line; any failure blocks "done".
+#!/bin/sh
+# The Stop hook runs each line in its own shell, and any failure blocks "done". Run as a script, it stops at the first failure.
+set -e
 # Regenerate the network modules first, so the build never compiles stale ones.
 zap
 npx rbxtsc
 npx eslint src
 rojo-doctor check --all
-# Ship check: no spec or Jest module may reach the published place.
+# Ship check: no spec or Jest module may reach the published place. Keep it last: set -e doesn't stop at a failing `!` line, so anywhere else its failure would be lost.
 m=$(rojo sourcemap default.project.json) && ! printf '%s' "$m" | grep -qE '"name":"([^"]*\.spec|[Jj]est[^"]*)"'

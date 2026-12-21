@@ -1,7 +1,6 @@
 ---
 name: rbx-reflect
-description: Turns session mistakes into rstack fixes.
-disable-model-invocation: true
+description: Turns a session's mistakes and the user's corrections into rstack fixes (types, lint rules, specs, verify lines or skill text). Use when the user asks to reflect on a session, or names /rstack:rbx-reflect.
 ---
 
 # rbx-reflect

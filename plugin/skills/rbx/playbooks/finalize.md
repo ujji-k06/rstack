@@ -14,7 +14,7 @@ Takes a feature that already works and makes it production quality. Publishing t
    7. Streaming: client code finds world parts by tag and copes with parts that aren't there.
 4. Give each invariant you added a spec case if it is on the testing-policy list (migrations, privacy filter, idempotency), with the break-it check for every new case.
 5. If the system runs every frame, or on rapid player input: label its hot code with `debug.profilebegin`, run rbx-verify Measure, and compare the numbers with the budgets in `../rbx-stack/references/performance.md`. For network, compare `recvKBps` with the system running and with its wiring commented out, then scale to a full server. If anything is over budget, add `perf.md`'s steps to the todo list here and work them before continuing. Record the numbers under Decisions.
-6. Run every line of `.claude/verify` (it is a list of commands, not a script), then send the whole system (not only the last diff) to the `rstack:rbx-reviewer` agent and fix its critical items.
+6. Run `.claude/verify`, then send the whole system (not only the last diff) to the `rstack:rbx-reviewer` agent and fix its critical items.
 7. Run rbx-verify Evidence and Drive on all four devices, including every UI state you added (loading, error, empty).
 8. Update GAME.md: mark the feature final, delete the Gaps lines this pass resolved, and write anything still unproven under Unverified (for example, saving across a rejoin, which only a published place can show). Commit.
 
