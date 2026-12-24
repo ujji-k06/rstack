@@ -1,0 +1,6 @@
+{
+  "name": "rstack",
+  "description": "rstack, for roblox-ts games and their models.",
+  "owner": { "name": "ujji-k06" },
+  "plugins": [{ "name": "rstack", "source": "./plugin", "description": "Playbooks, canon and Studio verification for roblox-ts games built from the rstack template." }]
+}
