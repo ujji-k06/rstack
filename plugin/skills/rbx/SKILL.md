@@ -19,6 +19,7 @@ Every path in this skill and its playbooks is relative to this skill's base dire
    - `playbooks/finalize.md`: a feature that works and should now be production quality (finish, harden, polish, make it ready).
    - `playbooks/ui.md`: a new screen, menu, HUD element or modal, or how existing UI looks, fits or navigates.
    - `playbooks/perf.md`: lag, low frame rate, too many draw calls, heavy network or memory, or a performance health check.
+   - `../rbx-model/SKILL.md`: a 3D model, from a prop to a vehicle, or its textures.
    - None fits (a question, a rename, a config tweak): answer or do it directly under the canon, then verify as rbx-verify says.
 4. **Copy the playbook's steps into the todo list word for word** (into your first reply, numbered, if you have no todo tool) and work them in order. Don't merge or skip steps; if one doesn't apply, mark it done with the reason.
 5. **Read before you write.** Load the `rbx-stack` skill (or read `../rbx-stack/SKILL.md`) before touching code, and read `../rbx-verify/SKILL.md` before the first check in Studio. Read `principles.md` once per session.
