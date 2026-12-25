@@ -2,9 +2,11 @@
 # The Stop hook runs each line in its own shell, and any failure blocks "done". Run as a script, it stops at the first failure.
 set -e
 # Regenerate the network modules first, so the build never compiles stale ones.
-zap
+node scripts/net.mjs
 npx rbxtsc
 npx eslint src
 rojo-doctor check --all
+# Luau packages load each other as siblings, so a copy npm nests inside another package is never the one that loads.
+n=$(find node_modules/@rbxts* -mindepth 2 -maxdepth 2 -name node_modules); [ -z "$n" ] || { echo "npm nested $n: delete node_modules and package-lock.json, then npm install. npm dedupe doesn't clear it. Dev tools move within their ranges too, so read the lockfile's diff."; exit 1; }
 # Ship check: no spec or Jest module may reach the published place. Keep it last: set -e doesn't stop at a failing `!` line, so anywhere else its failure would be lost.
 m=$(rojo sourcemap default.project.json) && ! printf '%s' "$m" | grep -qE '"name":"([^"]*\.spec|[Jj]est[^"]*)"'

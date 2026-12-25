@@ -15,9 +15,9 @@ One React root renders one `Layer` (a ScreenGui with `IgnoreGuiInset`) per surfa
 
 ## Menu state and Back
 
-Which menu is open is client-only state: one value, so only one menu is open at a time. The broadcast receiver merges server state into the client store key by key, so client slices survive hydration. The first time a game gets a menu, merge this into its `src/client/store.ts`: add `MenuName`, the `menu` slice, `ClientState` and `selectOpenMenu`, and add `menu` to `combineProducers` next to any client slices already there. Then grow `MenuName` with each menu.
+Which menu is open is client-only state: one value, so only one menu is open at a time. The broadcast receiver merges server state into the client store key by key, so client slices survive hydration. The first time a game gets a menu, merge this into its `src/client/store.ts`: add `MenuName`, the `menu` slice and `selectOpenMenu`, export `ClientState`, and add `menu` to `combineProducers` next to any client slices already there. Then grow `MenuName` with each menu.
 
-`src/client/store.ts` as it ends up in a game with no other client slices:
+`src/client/store.ts` as it ends up in a game with no other client slices. The template's `useSelector` hooks and their imports stay as they are, and aren't shown:
 ```ts
 import { combineProducers, createProducer, type InferState } from "@rbxts/reflex";
 import { slices } from "shared/store";
@@ -92,10 +92,10 @@ export function useGamepadSelect(container: GuiObject | undefined) {
 `src/client/app.tsx` wires them: the HUD button opens a menu, `useBack` closes whichever is open, and the Menus layer renders only the open one. `ShopMenu` is the example menu, described under "A menu panel". A modal over a menu calls `useBack` with its own name: the most recently bound action gets B first, which Studio confirmed.
 ```tsx
 import React from "@rbxts/react";
-import { useProducer, useSelector } from "@rbxts/react-reflex";
+import { useProducer } from "@rbxts/react-reflex";
 import { Coins } from "client/features/currency";
 import { ShopMenu } from "client/features/shop";
-import { type ClientStore, selectOpenMenu } from "client/store";
+import { type ClientStore, selectOpenMenu, useSelector } from "client/store";
 import { Layer, theme, touch, useBack, useRem } from "client/ui";
 
 export interface AppProps {

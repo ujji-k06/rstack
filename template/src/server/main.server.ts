@@ -1,9 +1,9 @@
-import ProfileStore from "@rbxts/profile-store";
 import { createBroadcaster } from "@rbxts/reflex";
 import { Players, RunService } from "@rbxts/services";
 import { createPlayerData } from "server/data";
 import { createCurrency } from "server/features/currency";
 import * as net from "server/net";
+import * as ProfileStore from "server/profile-store";
 import { createServerStore } from "server/store";
 import { DEFAULT_SAVE } from "shared/save";
 import { slices } from "shared/store";

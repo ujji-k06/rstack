@@ -1,6 +1,6 @@
-import type { Profile, Store } from "@rbxts/profile-store";
 import { createSelector } from "@rbxts/reflex";
 import { Players } from "@rbxts/services";
+import type { Profile, Store } from "server/profile-store";
 import type { ServerStore } from "server/store";
 import { selectCoins } from "shared/features/currency";
 import type { PlayerSave } from "shared/save";
@@ -26,8 +26,8 @@ export function createPlayerData({ store, profiles }: PlayerDataDeps) {
 	const sessions = new Map<Player, Profile<PlayerSave>>();
 
 	function load(player: Player) {
-		// ProfileStore stops timing a load out once Cancel is passed, and it lets MessagingService errors through. Without
-		// the timer and the pcall, either one leaves the player in the game with no data.
+		// ProfileStore stops timing a load out once Cancel is passed, and it throws if this server already has the profile
+		// open. Without the timer and the pcall, either one leaves the player in the game with no data.
 		let settled = false;
 		task.delay(LOAD_TIMEOUT, () => {
 			if (!settled) player.Kick(LOAD_FAILED);

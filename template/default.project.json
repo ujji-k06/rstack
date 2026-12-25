@@ -6,6 +6,7 @@
 		"**/*.spec.luau",
 		"**/*.spec.lua",
 		"**/jest.*.luau",
+		"**/jest.*.lua",
 		"node_modules/@rbxts/{jest,jest-globals,jest-matcher-utils,pretty-format,emittery,react-vendor}",
 		"node_modules/@rbxts/{jest,jest-globals,jest-matcher-utils,pretty-format,emittery,react-vendor}/**",
 		"node_modules/@rbxts-js/{jest*,expect,chalk-lua,diff-sequences,emittery,luau-regexp,path,picomatch-lua,pretty-format,react-is,roblox-shared,test-utils,throat}",
@@ -38,6 +39,12 @@
 			},
 			"TS": {
 				"$path": "out/shared"
+			}
+		},
+		"TextChatService": {
+			"$className": "TextChatService",
+			"$properties": {
+				"ChatVersion": "TextChatService"
 			}
 		},
 		"StarterPlayer": {

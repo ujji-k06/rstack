@@ -18,6 +18,12 @@ const bindingHooks = {
 	message:
 		"They crash on mount under @rbxts/react 17.3.13: derive values with binding.map or joinBindings, and keep ones that change rarely in useState.",
 };
+const selectorHooks = {
+	name: "@rbxts/react-reflex",
+	importNames: ["useSelector", "useSelectorCreator"],
+	message: "In 0.3.7 they can leave an old value on screen: import both from client/store.",
+};
+const clientPaths = [bindingHooks, selectorHooks];
 
 export default [
 	// zap generates src/*/net.d.ts from net.zap.
@@ -40,17 +46,14 @@ export default [
 	},
 	{
 		files: ["src/client/**"],
-		rules: { "no-restricted-imports": ["error", { paths: [bindingHooks] }] },
+		rules: { "no-restricted-imports": ["error", { paths: clientPaths }] },
 	},
 	{
-		// Features are flat folders. Other code reaches one only through its index. The binding hooks entry repeats the
-		// one above, because this block's setting replaces it.
+		// Features are flat folders. Other code reaches one only through its index. The paths repeat the block above,
+		// because this block's setting replaces it.
 		files: ["src/*/features/**"],
 		rules: {
-			"no-restricted-imports": [
-				"error",
-				{ paths: [bindingHooks], patterns: featureBoundaries },
-			],
+			"no-restricted-imports": ["error", { paths: clientPaths, patterns: featureBoundaries }],
 		},
 	},
 	{

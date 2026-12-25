@@ -1,5 +1,5 @@
 import React, { useEffect } from "@rbxts/react";
-import { useSelectorCreator } from "@rbxts/react-reflex";
+import { useSelectorCreator } from "client/store";
 import { HStack, Text, springs, theme, touch, useRem, useSpring } from "client/ui";
 import { selectCoins } from "shared/features/currency";
 

@@ -22,7 +22,7 @@ Walk every section before a game ships or a feature lands. Each unchecked item i
 
 ## Server authority and network
 - [ ] Client events carry intents, never values the server owns: no `set*` event, no amount, price or balance field. Template: `currencyCollect` in `net.zap` has no data.
-- [ ] Every field of every client event in `net.zap` is bounded (number ranges, `string.binary` and array lengths, enums), with no maps and no `unknown`, which Zap passes through unchecked. A `string.utf8 (..N)` field caps bytes at 4N, so its handler rechecks `utf8.len`.
+- [ ] Every field of every client event in `net.zap` is bounded (number ranges, `string.binary` and array lengths, enums), with no maps and no `unknown`, which Zap passes through unchecked. A `string.utf8 (..N)` field caps bytes at 4N, so its handler rechecks `utf8.len`. An enum field arrives as `nil` when the client sent a value outside the list, so its handler checks for that.
 - [ ] Client events use `call: SingleSync`, and each handler drops repeats before any real work, sized by the docs' threat-model question: "What happens if this feature is used 1,000+ times per second?" One Zap packet can carry thousands of copies of an event, and Zap has no throttle. Template: `storeStart` (Reflex ignores a repeat `start`) and `currencyCollect` (the 5 s cooldown in `collect`).
 - [ ] Each handler rechecks state on the server before acting (data loaded, cooldown, price, funds, distance). Template: `collect` in `src/server/features/currency/index.ts`.
 - [ ] `Touched` and `ProximityPrompt` handlers recheck range and rate on the server: exploiters can fire them at any range or frequency.

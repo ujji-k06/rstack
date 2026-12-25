@@ -2,7 +2,7 @@
 # Setup script for a Claude Code cloud environment that builds rstack games and models. README.md beside it says where it goes.
 # Anthropic keeps the machine this leaves for later sessions only if it ends within about five minutes, and it has to exit 0.
 # Rokit can't run there, because GitHub's API refuses repositories the session doesn't hold. Release downloads work.
-ROJO=7.7.1 LUNE=0.11.1 ZAP=0.6.29 RESVG=0.51.0 BLENDER=5.3.1
+ROJO=7.8.1 LUNE=0.11.2 ZAP=0.6.29 RESVG=0.51.0 BLENDER=5.3.1
 cd "$(mktemp -d)" || exit 0
 bin=/usr/local/bin gh=https://github.com
 get() { curl -fsSL --retry 3 --connect-timeout 20 --max-time 240 "$@"; }
