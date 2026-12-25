@@ -1,4 +1,5 @@
 {
   "name": "rstack",
-  "description": "Playbooks, canon and Studio verification for roblox-ts games built from the rstack template."
+  "description": "Playbooks, canon and Studio verification for roblox-ts games built from the rstack template.",
+  "author": { "name": "ujji-k06" }
 }
