@@ -2,6 +2,8 @@
 local HttpService = game:GetService("HttpService")
 local Stats = game:GetService("Stats")
 local RunService = game:GetService("RunService")
+-- Read these before LibMP loads: its download counts as received data and would hide the game's own.
+local recvKBps, sendKBps = Stats.DataReceiveKbps, Stats.DataSendKbps
 local LibMP = require("@rbx/LibMP")
 
 local SECONDS = 2 -- capture length; the profiler keeps at most 256 frames anyway
@@ -66,7 +68,7 @@ local ok, result = pcall(function()
 	control:EnableCapture(true)
 	task.wait(SECONDS)
 	local snapshot = control:CaptureToBufferSync()
-	local network = { heartbeatMs = round(Stats.HeartbeatTimeMs), recvKBps = round(Stats.DataReceiveKbps), sendKBps = round(Stats.DataSendKbps) }
+	local heartbeatMs = round(Stats.HeartbeatTimeMs)
 	control:EnableCapture(false)
 
 	session = LibMP.Session.OpenFromBuffer(snapshot)
@@ -157,9 +159,9 @@ local ok, result = pcall(function()
 			frameMs = round(frameTotal / frameCount),
 			jobsMs = { heartbeat = perFrame("heartbeat"), simulation = perFrame("simulation") },
 			gpuMsLastFrame = if gpuSample then round(gpuSample.Value / 1000) else "unavailable",
-			heartbeatMs = network.heartbeatMs,
-			recvKBps = network.recvKBps,
-			sendKBps = network.sendKBps,
+			heartbeatMs = heartbeatMs,
+			recvKBps = round(recvKBps),
+			sendKBps = round(sendKBps),
 			scopes = scopes,
 			notFound = missing,
 		},
