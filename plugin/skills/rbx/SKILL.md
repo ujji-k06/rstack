@@ -23,7 +23,8 @@ Every path in this skill and its playbooks is relative to this skill's base dire
    - None fits (a question, a rename, a config tweak): answer or do it directly under the canon, then verify as rbx-verify says.
 4. **Copy the playbook's steps into the todo list word for word** (into your first reply, numbered, if you have no todo tool) and work them in order. Don't merge or skip steps; if one doesn't apply, mark it done with the reason.
 5. **Read before you write.** Load the `rbx-stack` skill (or read `../rbx-stack/SKILL.md`) before touching code, and read `../rbx-verify/SKILL.md` before the first check in Studio. Read `principles.md` once per session.
-6. **Keep GAME.md short.** CLAUDE.md imports it into every session and every worker reads it. When you update it, keep the newest 15 Decisions and any older one that still sets a rule for the code or for agents, and move the rest, word for word and newest first, to a `## Log` section at the end of `docs/decisions.md`, which you create if it's missing. Give an entry you write in Now, Gaps or Unverified two sentences at most, with the detail in the spec or plan it cites.7. **End with the playbook's Reply spec**, and name each principle that shaped a decision.
+6. **Keep GAME.md short.** CLAUDE.md imports it into every session and every worker reads it. When you update it, keep the newest 15 Decisions and any older one that still sets a rule for the code or for agents, and move the rest, word for word and newest first, to a `## Log` section at the end of `docs/decisions.md`, which you create if it's missing. Give an entry you write in Now, Gaps or Unverified two sentences at most, with the detail in the spec or plan it cites.
+7. **End with the playbook's Reply spec**, and name each principle that shaped a decision.
 
 ## Machine-local parts
 
