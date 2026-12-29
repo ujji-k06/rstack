@@ -39,6 +39,7 @@ Connect the Rojo plugin in Studio. Then run `claude` in the same folder and desc
 | `/rstack:rbx-stack` | Holds the conventions for game code |
 | `/rstack:rbx-verify` | Checks a change in Studio with Jest, playtests, UI audits and performance measurements |
 | `/rstack:rbx-model` | Models a prop, vehicle or building in Blender and packs it for Studio |
+| `/rstack:rbx-map` | Builds a map, or adds detail to one that exists, so that every part looks like the same place |
 | `/rstack:rbx-status` | Reports where a game stands, from its files and git |
 | `/rstack:rbx-reflect` | Turns a session's mistakes into fixes to rstack |
 
