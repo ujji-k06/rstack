@@ -11,7 +11,7 @@ The numbers come from Roblox's docs as they stood on 2026-12-18: [mesh specifica
 | Materials on a mesh | 1 |
 | UV maps | 1, inside 0 to 1. Overlaps are fine |
 | Bones on a corner | 4 |
-| Texture | 4,096 px, but the same page gives 1,024 as the most for a PBR map |
+| Texture | 4,096 px, PBR maps included, [since January 2026](https://devforum.roblox.com/t/4316229). The docs page still gives 1,024 for those. A device loads the full size only when the object is large on screen and memory allows |
 | Normal map | tangent space, OpenGL (green points up), which is what Blender bakes |
 | Pictures | PNG, JPEG, TGA or BMP |
 

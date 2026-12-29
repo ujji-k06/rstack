@@ -72,7 +72,7 @@ Walk every section before a game ships or a feature lands. Each unchecked item i
 - [ ] Every view is under the budgets in `performance.md` (scene and UI draw calls, triangles, network receive), measured with rbx-verify Measure at the busiest views.
 - [ ] No optimisation lands without before-and-after numbers from rbx-verify Measure, cited in the report (the perf playbook).
 - [ ] `Workspace.StreamingEnabled` is on. A script can't set it, so check Studio's Properties or read it in an rbx-verify `execute_luau`.
-- [ ] Streaming settings follow the docs' recommendations unless a capture says otherwise: `ModelStreamingBehavior` `Improved`, `StreamOutBehavior` `Opportunistic`, `StreamingMinRadius` 64, `StreamingTargetRadius` 1024.
+- [ ] Streaming settings follow the docs' recommendations unless a capture says otherwise: `ModelStreamingBehavior` `Improved`, `StreamOutBehavior` `Opportunistic`, `StreamingIntegrityMode` `PauseOutsideLoadedArea`, `EnableSLIMAvatars` `Enabled`, `StreamingMinRadius` 64, `StreamingTargetRadius` 1024.
 - [ ] Client code expects any world part to be missing. It finds parts by tag (`CollectionService:GetTagged()` plus `GetInstanceAddedSignal` and `GetInstanceRemovedSignal`), not by fixed `Workspace` paths. Grep `src/client` for `Workspace.` and `WaitForChild(`.
 - [ ] No client relies on local-only property or tag changes to streamed parts: the server's values come back when a part streams in again.
 - [ ] No model is `Persistent` just to dodge streaming (the docs say overuse hurts performance).
