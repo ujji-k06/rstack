@@ -1,7 +1,7 @@
 ---
 name: rbx
-description: Runs rstack's playbooks for a roblox-ts game built from the rstack template, for a new game, a feature, a bug fix, finalizing a system, UI or performance work. Use for game code work in an rstack game, or when the user names /rstack:rbx.
-argument-hint: "[new-game | feature | bug-fix | finalize | ui | perf] <what>"
+description: Runs rstack's playbooks for a roblox-ts game built from the rstack template, for a new game, a feature, a bug fix, finalizing a system, UI, visual effects or performance work. Use for game code work in an rstack game, or when the user names /rstack:rbx.
+argument-hint: "[new-game | feature | bug-fix | finalize | ui | vfx | perf] <what>"
 ---
 
 # rbx
@@ -18,6 +18,7 @@ Every path in this skill and its playbooks is relative to this skill's base dire
    - `playbooks/bug-fix.md`: something that worked, or should have, and doesn't.
    - `playbooks/finalize.md`: a feature that works and should now be production quality (finish, harden, polish, make it ready).
    - `playbooks/ui.md`: a new screen, menu, HUD element or modal, or how existing UI looks, fits or navigates.
+   - `playbooks/vfx.md`: a new effect (a hit, an explosion, smoke, a trail, weather), or one that looks flat, cheap or the same every time.
    - `playbooks/perf.md`: lag, low frame rate, too many draw calls, heavy network or memory, or a performance health check.
    - `../rbx-model/SKILL.md`: a 3D model, from a prop to a vehicle, or its textures.
    - `../rbx-map/SKILL.md`: a map, level, track or lobby, or how its surfaces, dressing and light fit together.
