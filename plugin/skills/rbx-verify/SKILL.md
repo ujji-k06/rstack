@@ -12,7 +12,7 @@ The studio MCP's tool descriptions tell you to load Roblox's own skills first, s
 ## Launch
 
 1. `mcp__studio__list_roblox_studios`. Studio takes 30 to 90 s to register after a place opens, so retry for up to 90 s. Keep the `id` for every later call.
-2. Still `[]`: open the game's place yourself with `studio-up` from the game folder (it finds the folder's one `.rbxl`, and `-w <n>` puts Studio on workspace n), or ask the user to open Studio with Assistant's MCP server enabled. A new game has no `.rbxl` yet: make one with `rojo build default.project.json -o game.rbxl`. `~/.claude/MCP-STACK.md` has the connection fixes. Claude Code sessions share one Studio, so make sure no other session is testing before you start Play. If Studio stays closed, paste the `[]`, add `unverified: <check> (Studio closed)` to GAME.md, and don't claim the work is done.
+2. Still `[]`: open the game's place yourself with `studio-up` from the game folder (it finds the folder's one `.rbxl`, and `-w <n>` puts Studio on workspace n), or ask the user to open Studio with Assistant's MCP server enabled. A new game has no `.rbxl` yet: make one with `rojo build default.project.json -o game.rbxl`. `~/.claude/MCP-STACK.md` has the connection fixes. Claude Code sessions share one Studio, so make sure no other session is testing before you start Play. `studio-up` refuses while another place is open: ask the user then, not in the final report, whether to open a second window or wait. If Studio stays closed, paste the `[]`, add `unverified: <check> (Studio closed)` to GAME.md, and don't claim the work is done.
 3. In the game folder, start `npm run serve` in the background and leave it running. Then connect Studio's Rojo plugin through the MCP, with every call on `Edit`:
    - With `execute_luau`, find the `Rojo <version>` window under `game:GetService("PluginGuiService")`, set its `Enabled` to true, wait a second, and return `AbsolutePosition + AbsoluteSize / 2` of its `Connect` button (`FindFirstChild("Connect", true)`). After a lost connection the window shows the error and a `Close` button, so click that first.
    - Click with `user_mouse_input`: `moveTo` that x and y, then `mouseButtonClick`, passing the window's `plugin_gui_id` from `list_plugin_guis`.
@@ -87,10 +87,12 @@ Before publishing a place, stop `npm run serve`, run `rojo serve default.project
 
 ## Gotchas
 
+- Never delete `out/` while `rojo serve` runs. The serve stops watching it, and Studio keeps the old code without any error until you restart the serve and connect again. After a build that failed, Studio has the old code too, so compare the stamp before you trust a result.
 - `rojo serve` can crash while `npm install` or `npm ci` replaces `node_modules` (seen on 7.8.1), and Studio then keeps the old code without any error. Stop the serve before an install, then start it and connect again.
 - In one `execute_luau` chunk, signal deliveries stop after a `require()` or `pcall()`. Split signal work across calls.
 - `execute_luau` freezes Studio until it yields. Yield with `task.wait()` inside long loops.
 - With `IgnoreGuiInset`, `AbsolutePosition` is measured from below the top bar, so a HUD near the top shows a negative Y. That is normal.
+- A Jest run that outlives its `execute_luau` timeout keeps going in Studio, and every later run waits behind it, so they all seem to hang. Reopen the place instead of trying again.
 - Studio caches `require()` for the whole session. `run-jest.luau` runs Jest against a fresh copy of `jest.config` for that reason. Jest reloads the specs and the code under test on every run.
 - Each spec file gets its own copy of roblox-ts's RuntimeLib. `src/server/jest.setup.ts` clears the previous copy's `_G` registrations, or the second file fails with "multiple TS runtimes".
 - `screen_capture` ignores `camera_position` during Play, because the game sets the camera every frame. Bind a late render step that sets `workspace.CurrentCamera.CFrame` (`RunService:BindToRenderStep(name, Enum.RenderPriority.Last.Value + 1, fn)`), take the shot, then unbind it.

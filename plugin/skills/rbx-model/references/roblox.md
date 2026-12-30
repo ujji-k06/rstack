@@ -48,3 +48,4 @@ The page also asks for watertight meshes with some volume. Leaving out faces tha
 - A mesh holds 20,000 triangles and 60,000 corners, and a picture 1,024 px a side, so a larger sheet is cut into four with its meshes. It prints any map it had to shrink.
 - They share 75 to 80 MB on the client in Play, less when Studio is busy (Studio). Past that, creating one fails.
 - It leaves out emissive maps and corner colours.
+- Studio lights a model differently from a render, so faults in metal, tyres and dark paint can show only there. Give the empty place the game's own Lighting, take the same views in Studio and in the render, and compare them before you hand the model over.

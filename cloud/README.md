@@ -22,7 +22,7 @@ A project belongs to one person. Teammates each make their own from these steps,
 This project builds our Roblox games and their 3D models. Each game is a roblox-ts repository made with rstack, and the rstack plugin holds the playbooks.
 
 Starting a thread
-- Use one thread for each feature, fix or model, and run three at most. Give it the game's repository and the spec or issue it works from.
+- Use one thread for each feature, fix or model, and run three at most. When there are many alike, finish one first, its last review included, then run the rest in batches of three, never at max effort. If I ask for more at once, say what it would cost and wait for my answer. Give it the game's repository and the spec or issue it works from.
 - If the game's repository isn't attached, add it. Run npm ci, then read its CLAUDE.md and GAME.md. If either is missing, say so and stop.
 - For game code, load rstack's rbx skill and follow its playbook. For a model, load rbx-model.
 - Threads run on Sonnet. Ask me before you start one on Opus.
@@ -33,6 +33,7 @@ Working
 - Run .claude/verify yourself before you call work done, and paste its result.
 
 Cloud threads
+- A frozen thread shows no error. While any run, check every 30 minutes when each was last active and whether its branch moved on GitHub. Switching to another Claude account loses every thread, so ask me first.
 - The tools are already installed. rokit install fails, because GitHub's API refuses repositories the session doesn't hold.
 - ds and studio-up aren't there. Use your own subagents.
 - Baking is slow there. Ask me before a bake that would take over half an hour, because my computer may be the better place for it.

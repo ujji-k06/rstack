@@ -22,6 +22,7 @@ Every path in this skill and its playbooks is relative to this skill's base dire
    - `playbooks/perf.md`: lag, low frame rate, too many draw calls, heavy network or memory, or a performance health check.
    - `../rbx-model/SKILL.md`: a 3D model, from a prop to a vehicle, or its textures.
    - `../rbx-map/SKILL.md`: a map, level, track or lobby, or how its surfaces, dressing and light fit together.
+   - Sounds have no playbook yet. Unless the user named the exact sound, put three takes of each on one page, say what each is for, and add play buttons, keep or drop, a notes box and a button that copies the picks. Ask which should be loudest. Wire in only what they picked, at the length they heard, and change only what they marked.
    - None fits (a question, a rename, a config tweak): answer or do it directly under the canon, then verify as rbx-verify says.
 4. **Copy the playbook's steps into the todo list word for word** (into your first reply, numbered, if you have no todo tool) and work them in order. Don't merge or skip steps; if one doesn't apply, mark it done with the reason.
 5. **Read before you write.** Load the `rbx-stack` skill (or read `../rbx-stack/SKILL.md`) before touching code, and read `../rbx-verify/SKILL.md` before the first check in Studio. Read `principles.md` once per session.

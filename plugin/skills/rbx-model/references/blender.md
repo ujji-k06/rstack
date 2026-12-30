@@ -8,7 +8,7 @@
 - Seed every random number, so that two runs give the same model.
 - Judge shapes in flat colours at a small size first. `parts.py` writes them to `build/plain.glb`. On a large model a full run with bakes can take ten minutes.
 - Look nodes up by type. Their names change with the language.
-- Delete draft pictures once newer ones replace them. `/tmp` is often held in memory, and a day of drafts can fill it.
+- Delete a draft once a newer one replaces it, unless the user has seen it: keep those in the work folder. `/tmp` is often held in memory, and a day of drafts can fill it.
 - Turn every `use_stamp` option off before a render leaves the machine. The stamp holds the path of the file.
 
 ## Shapes
@@ -30,6 +30,7 @@
 - Give more room to what the camera gets near, and less to what is deep inside.
 - Cut long strips, as the kit's `uv.py` does. One that runs the length of the sheet sets the scale for everything else and leaves most of it empty.
 - `uv.unwrap` also moves islands you didn't select, and can crush them. Save their UVs first and put them back.
+- Before you pack, leave out the triangles that have no area on the sheet, because they can hang Blender's packer.
 - Pack with `shape_method='CONCAVE'` and at least 6 px between islands, then print how much of the sheet is used and the texels to a metre.
 
 ## Bakes

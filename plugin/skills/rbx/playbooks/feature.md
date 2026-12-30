@@ -5,7 +5,7 @@
 3. Find the closest existing feature (the `currency` reference at least) and copy its file layout:
    - `src/shared/features/<name>/index.ts`: slice, actions, selectors
    - `src/server/features/<name>/index.ts`: `create<Name>(deps)` with every source of variation injected
-   - `src/client/features/<name>/index.tsx`: components and hooks. If the feature adds a menu or a new screen, add `ui.md` steps 2 to 4 to the todo list for that part, and at step 9 run `ui.md` steps 6 to 8 in place of the device screenshots.
+   - `src/client/features/<name>/index.tsx`: components and hooks. If the feature adds a menu or a new screen, add `ui.md` steps 2 to 5 to the todo list for that part, and at step 9 run `ui.md` steps 7 to 9 in place of the device screenshots.
    - edits to `src/shared/store/index.ts`, `src/shared/save.ts`, `net.zap` (then run `zap`) and `selectPlayerSave` in `src/server/data/index.ts` as the shape requires
 4. Wire it in `main.server.ts`, `main.client.tsx` and `app.tsx` (to mount it), and nowhere else.
 5. Decide whether the feature needs a spec. Only the invariants listed in CLAUDE.md's testing policy qualify. If it does: one `<name>.spec.ts` next to the server feature, 3 to 8 cases against the public API, then the break-it check for every case (rbx-verify Evidence).
