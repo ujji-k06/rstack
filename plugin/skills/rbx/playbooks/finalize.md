@@ -1,6 +1,6 @@
 # Playbook: finalize a system
 
-Takes a feature that already works and makes it production quality. Publishing the game is a separate job.
+Takes a feature that already works and makes it production quality. Publishing the game is `publish.md`.
 
 1. Name the system and list every file it owns in all three realms, plus its events in `net.zap`, save fields and spec. In one line, state what "final" means for it: the player-visible behaviour and the server rules.
 2. Walk `../rbx-stack/references/production.md` for this system only. Write a table in your reply: each item that applies, marked done (with the file and line), gap, or n/a (with the reason).

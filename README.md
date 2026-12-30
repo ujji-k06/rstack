@@ -35,7 +35,7 @@ Connect the Rojo plugin in Studio. Then run `claude` in the same folder and desc
 
 | Skill | What it does |
 |---|---|
-| `/rstack:rbx` | Works through a playbook for a new game, a feature, a bug fix, finalising a feature, UI, visual effects or performance |
+| `/rstack:rbx` | Works through a playbook for a new game, a feature, a bug fix, finalising a feature, UI, visual effects, sound, animation, performance or publishing |
 | `/rstack:rbx-stack` | Holds the conventions for game code |
 | `/rstack:rbx-verify` | Checks a change in Studio with Jest, playtests, UI audits and performance measurements |
 | `/rstack:rbx-model` | Models a prop, vehicle or building in Blender and packs it for Studio |

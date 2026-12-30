@@ -1,7 +1,7 @@
 ---
 name: rbx
-description: Runs rstack's playbooks for a roblox-ts game built from the rstack template, for a new game, a feature, a bug fix, finalizing a system, UI, visual effects or performance work. Use for game code work in an rstack game, or when the user names /rstack:rbx.
-argument-hint: "[new-game | feature | bug-fix | finalize | ui | vfx | perf] <what>"
+description: Runs rstack's playbooks for a roblox-ts game built from the rstack template, for a new game, a feature, a bug fix, finalizing a system, UI, visual effects, sound, animation, performance work or publishing. Use for game code work in an rstack game, or when the user names /rstack:rbx.
+argument-hint: "[new-game | feature | bug-fix | finalize | ui | vfx | sound | animation | perf | publish] <what>"
 ---
 
 # rbx
@@ -19,10 +19,12 @@ Every path in this skill and its playbooks is relative to this skill's base dire
    - `playbooks/finalize.md`: a feature that works and should now be production quality (finish, harden, polish, make it ready).
    - `playbooks/ui.md`: a new screen, menu, HUD element or modal, or how existing UI looks, fits or navigates.
    - `playbooks/vfx.md`: a new effect (a hit, an explosion, smoke, a trail, weather), or one that looks flat, cheap or the same every time.
+   - `playbooks/sound.md`: a new sound or music, or a sound that is weak, harsh or the same every time.
+   - `playbooks/animation.md`: how a character, creature, vehicle or prop moves.
    - `playbooks/perf.md`: lag, low frame rate, too many draw calls, heavy network or memory, or a performance health check.
+   - `playbooks/publish.md`: putting the game on Roblox, or an update to it.
    - `../rbx-model/SKILL.md`: a 3D model, from a prop to a vehicle, or its textures.
    - `../rbx-map/SKILL.md`: a map, level, track or lobby, or how its surfaces, dressing and light fit together.
-   - Sounds have no playbook yet. Unless the user named the exact sound, put three takes of each on one page, say what each is for, and add play buttons, keep or drop, a notes box and a button that copies the picks. Ask which should be loudest. Wire in only what they picked, at the length they heard, and change only what they marked.
    - None fits (a question, a rename, a config tweak): answer or do it directly under the canon, then verify as rbx-verify says.
 4. **Copy the playbook's steps into the todo list word for word** (into your first reply, numbered, if you have no todo tool) and work them in order. Don't merge or skip steps; if one doesn't apply, mark it done with the reason.
 5. **Read before you write.** Load the `rbx-stack` skill (or read `../rbx-stack/SKILL.md`) before touching code, and read `../rbx-verify/SKILL.md` before the first check in Studio. Read `principles.md` once per session.
@@ -31,7 +33,7 @@ Every path in this skill and its playbooks is relative to this skill's base dire
 
 ## Machine-local parts
 
-`rstack-new`, `studio-up` and `ds` on PATH and the Stop hook that runs `.claude/verify` live outside this plugin, in `~/.local/bin` and `~/.claude`. `.claude/verify` is executable and stops at its first failure, while the Stop hook runs each of its lines. If the Stop hook is missing, run `.claude/verify` yourself before you call work done. If `ds` is missing, give the same briefs to your harness's own subagents. The Stop hook checks the folder the session is in, plus files changed through Edit and Write; it can't see edits from `ds` or the shell. So `cd` into the game folder in a shell call of its own before any other work.
+`rstack-new`, `studio-up` and `ds` on PATH and the Stop hook that runs `.claude/verify` live outside this plugin, in `~/.local/bin` and `~/.claude`. `.claude/verify` is executable and stops at its first failure, while the Stop hook runs each of its lines. If the Stop hook is missing, run `.claude/verify` yourself before you call work done. If `ds` is missing, give the same briefs to your harness's own subagents. The Stop hook checks only the games where the session changed files through Edit and Write, or ran a `ds` worker from the game folder. It can't see other edits made from the shell, so run `.claude/verify` yourself after those.
 
 ## Delegation
 
